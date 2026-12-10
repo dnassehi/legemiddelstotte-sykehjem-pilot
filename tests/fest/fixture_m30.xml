@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"><s:Body><GetM30Response xmlns="http://www.slv.no/20131008/"><GetM30Result><Returkode V="1" DN="OK"/><M30Message>
+<HentetDato xmlns="http://www.kith.no/xmlstds/eresept/m30/2013-10-08">2026-01-02T03:04:05</HentetDato>
+<KatLegemiddelMerkevare xmlns="http://www.kith.no/xmlstds/eresept/m30/2013-10-08">
+ <OppfLegemiddelMerkevare><Id>ID_1</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/>
+  <LegemiddelMerkevare xmlns="http://www.kith.no/xmlstds/eresept/forskrivning/2013-10-08"><Atc V="B01AA03" DN="Warfarin"/><NavnFormStyrke>Testvarin tab 2,5 mg</NavnFormStyrke><LegemiddelformKort V="53" DN="Tablett"/>
+   <AdministreringLegemiddel><Administrasjonsvei V="53" DN="Oral bruk"/><KanKnuses V="1" DN="Ja"/><Deling V="2" DN="Delbar i 2"/><ForhandsregelInntak V="65" DN="Tas til samme tid hver dag"/></AdministreringLegemiddel>
+   <Id>ID_M1</Id><Varenavn>Testvarin</Varenavn><SortertVirkestoffMedStyrke><Sortering>0</Sortering><RefVirkestoffMedStyrke>ID_VMS1</RefVirkestoffMedStyrke></SortertVirkestoffMedStyrke>
+   <Preparatomtaleavsnitt><Avsnittoverskrift V="SPCHUMAN_00" DN="INNHOLDSFORTEGNELSE"/><Lenke><Www V="https://produktinformasjon.legemiddelsok.no/preparatomtaler/00-0001.pdf"/></Lenke></Preparatomtaleavsnitt>
+  </LegemiddelMerkevare></OppfLegemiddelMerkevare>
+ <OppfLegemiddelMerkevare><Id>ID_2</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/>
+  <LegemiddelMerkevare xmlns="http://www.kith.no/xmlstds/eresept/forskrivning/2013-10-08"><Atc V="B01AA03" DN="Warfarin"/><NavnFormStyrke>Testvarin tab 2,5 mg</NavnFormStyrke><LegemiddelformKort V="53" DN="Tablett"/>
+   <AdministreringLegemiddel><Administrasjonsvei V="53" DN="Oral bruk"/><KanKnuses V="2" DN="Nei"/><ForhandsregelInntak V="49" DN="Svelges hel"/></AdministreringLegemiddel>
+   <Id>ID_M2</Id><Varenavn>Testvarin</Varenavn></LegemiddelMerkevare></OppfLegemiddelMerkevare>
+ <OppfLegemiddelMerkevare><Id>ID_3</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="U" DN="Utgått oppføring"/>
+  <LegemiddelMerkevare xmlns="http://www.kith.no/xmlstds/eresept/forskrivning/2013-10-08"><Atc V="M01AE01" DN="Ibuprofen"/><NavnFormStyrke>Utgått tab 400 mg</NavnFormStyrke><LegemiddelformKort V="53" DN="Tablett"/><Id>ID_M3</Id><Varenavn>Utgått</Varenavn></LegemiddelMerkevare></OppfLegemiddelMerkevare>
+ <OppfLegemiddelMerkevare><Id>ID_4</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/>
+  <LegemiddelMerkevare xmlns="http://www.kith.no/xmlstds/eresept/forskrivning/2013-10-08"><Atc V="M01AE01" DN="Ibuprofen"/><NavnFormStyrke>Aprofen depottab 800 mg</NavnFormStyrke><LegemiddelformKort V="60" DN="Depottablett"/>
+   <AdministreringLegemiddel><Administrasjonsvei V="53" DN="Oral bruk"/><KanKnuses V="7" DN="Ny ukjent kode"/></AdministreringLegemiddel><Id>ID_M4</Id><Varenavn>Aprofen</Varenavn></LegemiddelMerkevare></OppfLegemiddelMerkevare>
+</KatLegemiddelMerkevare>
+<KatLegemiddelVirkestoff xmlns="http://www.kith.no/xmlstds/eresept/m30/2013-10-08">
+ <OppfLegemiddelVirkestoff><Id>ID_5</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/>
+  <LegemiddelVirkestoff xmlns="http://www.kith.no/xmlstds/eresept/forskrivning/2013-10-08"><Atc V="M01AE01" DN="Ibuprofen"/><NavnFormStyrke>Ibuprofen tab 400 mg</NavnFormStyrke><LegemiddelformKort V="53" DN="Tablett"/><Id>ID_V1</Id></LegemiddelVirkestoff></OppfLegemiddelVirkestoff>
+</KatLegemiddelVirkestoff>
+<KatVirkestoff xmlns="http://www.kith.no/xmlstds/eresept/m30/2013-10-08">
+ <OppfVirkestoff><Id>ID_6</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/><Virkestoff xmlns="http://www.kith.no/xmlstds/eresept/forskrivning/2013-10-08"><Id>ID_VS1</Id><Navn>Warfarin</Navn></Virkestoff></OppfVirkestoff>
+ <OppfVirkestoff><Id>ID_7</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/><VirkestoffMedStyrke xmlns="http://www.kith.no/xmlstds/eresept/forskrivning/2013-10-08"><Id>ID_VMS1</Id><Styrke V="2.5" U="mg"/><RefVirkestoff>ID_VS1</RefVirkestoff></VirkestoffMedStyrke></OppfVirkestoff>
+</KatVirkestoff>
+<KatInteraksjon xmlns="http://www.kith.no/xmlstds/eresept/m30/2013-10-08">
+ <OppfInteraksjon><Id>ID_8</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/>
+  <Interaksjon><Id>ID_INT_B</Id><Relevans V="1" DN="Bør unngås"/><KliniskKonsekvens>Økt blødningsrisiko &amp; mer.</KliniskKonsekvens><Interaksjonsmekanisme>Mekanisme</Interaksjonsmekanisme><Kildegrunnlag V="1" DN="Interaksjonsstudier"/><Handtering>Unngå kombinasjonen.</Handtering>
+   <Substansgruppe><Substans><Substans>Warfarin</Substans><Atc V="B01AA03" DN="Warfarin"/></Substans></Substansgruppe>
+   <Substansgruppe><Navn>NSAID</Navn><Substans><Substans>Ibuprofen</Substans><Atc V="M01AE01" DN="Ibuprofen"/></Substans><Substans><Substans>Alle NSAID</Substans><Atc V="M01A" DN="NSAID"/></Substans><Substans><Substans>Ibuprofen</Substans><Atc V="M01AE01" DN="Ibuprofen"/></Substans></Substansgruppe>
+  </Interaksjon></OppfInteraksjon>
+ <OppfInteraksjon><Id>ID_9</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/>
+  <Interaksjon><Id>ID_INT_A</Id><Relevans V="2" DN="Forholdsregler bør tas"/><KliniskKonsekvens>Nedsatt effekt.</KliniskKonsekvens><Situasjonskriterium>Gjelder peroral bruk.</Situasjonskriterium><Handtering>Følg INR.</Handtering>
+   <Substansgruppe><Substans><Substans>Warfarin</Substans><Atc V="B01AA03" DN="Warfarin"/></Substans></Substansgruppe>
+   <Substansgruppe><Substans><Substans>Prikkperikum</Substans></Substans></Substansgruppe>
+  </Interaksjon></OppfInteraksjon>
+ <OppfInteraksjon><Id>ID_10</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="U" DN="Utgått"/>
+  <Interaksjon><Id>ID_INT_U</Id><Relevans V="1" DN="Bør unngås"/><Substansgruppe><Substans><Substans>A</Substans><Atc V="A01AA01" DN="A"/></Substans></Substansgruppe><Substansgruppe><Substans><Substans>B</Substans><Atc V="B01AA01" DN="B"/></Substans></Substansgruppe></Interaksjon></OppfInteraksjon>
+ <OppfInteraksjon><Id>ID_11</Id><Tidspunkt>2026-01-01T00:00:00</Tidspunkt><Status V="A" DN="Aktiv oppføring"/><InteraksjonIkkeVurdert><Atc V="N05CM11" DN="Bromider"/></InteraksjonIkkeVurdert></OppfInteraksjon>
+</KatInteraksjon>
+</M30Message></GetM30Result></GetM30Response></s:Body></s:Envelope>

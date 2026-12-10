@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Legemiddelstøtte sykehjem, pilot (ikke til klinisk bruk)</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+
+<div class="pilotbanner" id="pilotbanner" role="alert">
+  <strong>PILOT. Ikke til klinisk bruk.</strong>
+  Dette er ikke CE-merket medisinsk utstyr. Ikke legg inn personopplysninger. Bruk kun konstruerte kasus.
+</div>
+
+<div class="port" id="port" role="dialog" aria-modal="true" aria-labelledby="port-tittel">
+  <div class="port-boks">
+    <h1 id="port-tittel">Legemiddelstøtte sykehjem, pilot</h1>
+    <p class="port-advarsel"><strong>PILOT. Ikke til klinisk bruk.</strong></p>
+    <ul>
+      <li>Verktøyet er en teknisk pilot for utprøving og diskusjon. Det er <strong>ikke CE-merket medisinsk utstyr</strong> og skal ikke brukes i behandling av pasienter.</li>
+      <li><strong>Ikke legg inn personopplysninger.</strong> Bruk kun konstruerte kasus.</li>
+      <li>Reglene og koden er laget med KI (Claude Fable 5.2) og er ikke klinisk kvalitetssikret. Feil kan forekomme.</li>
+      <li>Fravær av funn betyr ikke at legemiddellisten er trygg. Piloten sjekker bare et lite utvalg regler.</li>
+      <li>Alt regnes ut i nettleseren. Ingenting du skriver inn sendes til noen server, og ingenting lagres.</li>
+    </ul>
+    <label class="port-bekreft"><input type="checkbox" id="port-kryss"> Jeg har lest dette og bekrefter at jeg bare legger inn konstruerte kasus og ikke bruker resultatet klinisk.</label>
+    <button type="button" id="port-knapp" class="knapp primar" disabled>Fortsett til piloten</button>
+    <noscript><p class="port-advarsel">Siden krever JavaScript.</p></noscript>
+  </div>
+</div>
+
+<main id="hoved" hidden>
+  <header class="topp">
+    <h1>Legemiddelstøtte sykehjem, pilot</h1>
+    <p class="ingress">Regelbasert gjennomgang av legemiddellisten til konstruerte sykehjemskasus: STOPPFrail versjon 2, interaksjoner fra FEST, nyrefunksjon, antikolinerg belastning, fallrisiko, administrasjonstidspunkter og administrering ved svelgevansker. Ingen språkmodell er i bruk.</p>
+    <p class="datastatus" id="datastatus">Laster legemiddeldata ...</p>
+  </header>
+
+  <section class="kort" aria-labelledby="t-kasus">
+    <h2 id="t-kasus">1. Kasus</h2>
+    <p>Velg et konstruert demokasus, eller fyll inn et eget konstruert kasus.</p>
+    <div class="rad">
+      <label for="demovalg">Demokasus</label>
+      <select id="demovalg"><option value="">Velg demokasus ...</option></select>
+      <button type="button" class="knapp" id="tom-knapp">Tøm skjema</button>
+    </div>
+  </section>
+
+  <form id="skjema" autocomplete="off" novalidate>
+  <section class="kort" aria-labelledby="t-pasient">
+    <h2 id="t-pasient">2. Opplysninger om kasuset</h2>
+    <p class="hjelp">Ingen navn, fødselsdato eller andre opplysninger som kan identifisere en person.</p>
+    <div class="rutenett">
+      <div class="felt"><label for="alder">Alder (år)</label><input type="number" id="alder" min="18" max="120" step="1" inputmode="numeric"></div>
+      <div class="felt"><label for="kjonn">Kjønn</label>
+        <select id="kjonn"><option value="">Ikke oppgitt</option><option value="kvinne">Kvinne</option><option value="mann">Mann</option></select></div>
+      <div class="felt"><label for="vekt">Vekt (kg)</label><input type="number" id="vekt" min="20" max="300" step="0.1" inputmode="decimal"></div>
+      <div class="felt"><label for="kreatinin">Serumkreatinin (mikromol/l)</label><input type="number" id="kreatinin" min="10" max="2000" step="1" inputmode="numeric"></div>
+      <div class="felt"><label for="egfrLab">eGFR fra laboratoriet (ml/min/1,73 m²), valgfritt</label><input type="number" id="egfrLab" min="0" max="200" step="1" inputmode="numeric"></div>
+      <div class="felt"><label for="hba1c">HbA1c (mmol/mol), valgfritt</label><input type="number" id="hba1c" min="10" max="200" step="1" inputmode="numeric"></div>
+    </div>
+    <p class="hjelp">Hvis eGFR ikke er oppgitt, beregnes den med CKD-EPI 2009 fra kreatinin, alder og kjønn. Kreatininclearance beregnes med Cockcroft-Gault fra kreatinin, alder, vekt og kjønn.</p>
+  </section>
+
+  <section class="kort" aria-labelledby="t-inngang">
+    <h2 id="t-inngang">3. Inngangskriterier for STOPPFrail</h2>
+    <p class="hjelp">STOPPFrail vurderes bare når alder er 65 år eller mer og alle tre punktene er bekreftet.</p>
+    <div id="inngang-liste" class="kryssliste"></div>
+  </section>
+
+  <section class="kort" aria-labelledby="t-klinisk">
+    <h2 id="t-klinisk">4. Diagnoser og kliniske opplysninger</h2>
+    <div class="rutenett">
+      <div class="felt"><label for="demens">Kognitiv svikt eller demens</label>
+        <select id="demens">
+          <option value="nei">Nei eller ikke oppgitt</option>
+          <option value="kognitiv_svikt">Kognitiv svikt uten demensdiagnose</option>
+          <option value="mild">Demens, mild</option>
+          <option value="moderat_alvorlig">Demens, moderat til alvorlig</option>
+        </select></div>
+    </div>
+    <fieldset><legend>Diagnoser (kryss av de som er aktuelle)</legend>
+      <div id="diagnose-liste" class="kryssliste to-kol"></div>
+    </fieldset>
+    <fieldset><legend>Kliniske opplysninger</legend>
+      <div id="klinisk-liste" class="rutenett"></div>
+    </fieldset>
+    <fieldset><legend>Administrering</legend>
+      <div class="kryssliste">
+        <label><input type="checkbox" id="dysfagi"> Svelgevansker (dysfagi)</label>
+        <label><input type="checkbox" id="sonde"> Ernæringssonde</label>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="kort" aria-labelledby="t-lm">
+    <h2 id="t-lm">5. Legemidler</h2>
+    <p class="hjelp">Søk på handelsnavn, virkestoff eller ATC-kode. Listen er hentet fra FEST. Legemidler som ikke finnes i listen kan legges inn som fritekst, men blir da ikke sjekket.</p>
+    <div class="sok">
+      <label for="lm-sok">Søk i FEST</label>
+      <div class="sokerad">
+        <div class="sokefelt">
+          <input type="search" id="lm-sok" placeholder="For eksempel Selo-Zok eller metoprolol" aria-controls="lm-treff" aria-autocomplete="list" disabled>
+          <ul id="lm-treff" class="treffliste" role="listbox" hidden></ul>
+        </div>
+        <button type="button" class="knapp" id="fritekst-knapp" disabled>Legg inn som fritekst (ikke sjekket)</button>
+      </div>
+    </div>
+    <div id="lm-tom" class="tomtekst">Ingen legemidler er lagt inn.</div>
+    <div class="tabellramme">
+    <table id="lm-tabell" class="lm-tabell" hidden>
+      <thead><tr>
+        <th scope="col">Legemiddel</th>
+        <th scope="col">Bruk</th>
+        <th scope="col" id="th-tider">Mengde per tidspunkt</th>
+        <th scope="col">Døgndose (mg)</th>
+        <th scope="col"><span class="skjult">Fjern</span></th>
+      </tr></thead>
+      <tbody id="lm-rader"></tbody>
+    </table>
+    </div>
+    <p class="hjelp">Mengde per tidspunkt er fritekst, for eksempel «1 tab». Døgndose i mg er valgfri og brukes bare av nyrereglene.</p>
+  </section>
+  </form>
+
+  <section class="kort handling">
+    <button type="button" class="knapp primar stor" id="analyser-knapp" disabled>Kjør regelsjekk</button>
+    <span id="analyse-status" role="status" aria-live="polite"></span>
+  </section>
+
+  <section id="resultat" class="resultat" hidden aria-labelledby="t-res">
+    <div class="rapport-banner">
+      <strong>PILOT. Ikke til klinisk bruk.</strong>
+      Dette er ikke CE-merket medisinsk utstyr. Ikke legg inn personopplysninger. Bruk kun konstruerte kasus.
+    </div>
+    <div id="utdatert" class="utdatert" hidden role="alert">Opplysningene er endret etter at regelsjekken ble kjørt. Resultatet under gjelder ikke lenger. Kjør regelsjekken på nytt.</div>
+    <div class="res-topp">
+      <h2 id="t-res">Resultat av regelsjekk</h2>
+      <button type="button" class="knapp" id="skriv-ut">Skriv ut rapport</button>
+    </div>
+    <p class="res-meta" id="res-meta"></p>
+    <div id="res-innhold"></div>
+    <div class="rapport-banner bunn">
+      <strong>PILOT. Ikke til klinisk bruk.</strong>
+      Dette er ikke CE-merket medisinsk utstyr. Resultatet er ikke kvalitetssikret og skal ikke brukes i behandling av pasienter.
+    </div>
+  </section>
+
+  <section class="kort om" aria-labelledby="t-om">
+    <h2 id="t-om">Om piloten</h2>
+    <p>Piloten er en statisk nettside. All logikk kjører i nettleseren. Det finnes ingen innlogging, ingen lagring og ingen nettkall utover sidens egne filer. Det brukes ingen språkmodell.</p>
+    <p>Reglene og koden er laget med KI (Claude Fable 5.2) etter bestilling fra Damoun Nassehi, og er ikke klinisk kvalitetssikret. Hvert funn viser regel-ID, hva som utløste regelen, begrunnelse og kilde.</p>
+    <h3>Kilder</h3>
+    <ul id="kildeliste" class="kildeliste"></ul>
+    <p class="hjelp" id="versjonstekst"></p>
+  </section>
+</main>
+
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>

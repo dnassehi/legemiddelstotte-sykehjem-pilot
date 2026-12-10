@@ -1,0 +1,1140 @@
+{
+ "kilde": "Kiesel EK, Hopf YM, Drey M. An anticholinergic burden score for German prescribers: score development. BMC Geriatr 2018;18:239.",
+ "doi": "10.1186/s12877-018-0929-6",
+ "url": "https://doi.org/10.1186/s12877-018-0929-6",
+ "lisens": "CC BY 4.0",
+ "antallPerSkaar": {
+  "0": 22,
+  "1": 104,
+  "2": 18,
+  "3": 29
+ },
+ "poster": [
+  {
+   "navn": "Cimetidine",
+   "atc": "A02BA01",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Ranitidine",
+   "atc": "A02BA02",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Famotidine",
+   "atc": "A02BA03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Lansoprazole",
+   "atc": "A02BC03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Atropine",
+   "atc": "A03BA01",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Metoclopramide",
+   "atc": "A03FA01",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Domperidone",
+   "atc": "A03FA03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Dimenhydrinate",
+   "atc": "A04AB02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Diphenhydramine",
+   "atc": "A04AB05",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Scopolamine",
+   "atc": "A04AD01",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Bisacodyl",
+   "atc": "A06AB02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Loperamide",
+   "atc": "A07DA03",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Prednisolone",
+   "atc": "A07EA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Prednisone",
+   "atc": "A07EA03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Saccharomyces boulardii",
+   "atc": "A07FA02",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Metformin",
+   "atc": "A10BA02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Sitagliptin",
+   "atc": "A10BH01",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Dulaglutide",
+   "atc": "A10BJ05",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Empagliflozin",
+   "atc": "A10BK03",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Colecalciferol",
+   "atc": "A11CC05",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Warfarin",
+   "atc": "B01AA03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Phenprocoumon",
+   "atc": "B01AA04",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Dipyridamole",
+   "atc": "B01AC07",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Dabigatran",
+   "atc": "B01AE07",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Rivaroxaban",
+   "atc": "B01AF01",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Apixaban",
+   "atc": "B01AF02",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Edoxaban",
+   "atc": "B01AF03",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Digitoxin",
+   "atc": "C01AA04",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Digoxin",
+   "atc": "C01AA05",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Quinidine",
+   "atc": "C01BA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Isosorbide dinitrate",
+   "atc": "C01DA08",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Isosorbide mononitrate",
+   "atc": "C01DA14",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Hydralazine",
+   "atc": "C02DB02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Chlorthalidone",
+   "atc": "C03BA04",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Furosemide",
+   "atc": "C03CA01",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Triamterene",
+   "atc": "C03DB02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Metoprolol",
+   "atc": "C07AB02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Atenolol",
+   "atc": "C07AB03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Betaxolol",
+   "atc": "C07AB05",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Nifedipine",
+   "atc": "C08CA05",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Diltiazem",
+   "atc": "C08DB01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Captopril",
+   "atc": "C09AA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Benazepril",
+   "atc": "C09AA07",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Trandolapril",
+   "atc": "C09AA10",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Flavoxate",
+   "atc": "G04BD02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Oxybutynin",
+   "atc": "G04BD04",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Propiverine",
+   "atc": "G04BD06",
+   "skaar": 3,
+   "tabell": 2
+  },
+  {
+   "navn": "Tolterodine",
+   "atc": "G04BD07",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Solifenacin",
+   "atc": "G04BD08",
+   "skaar": 3,
+   "tabell": 2
+  },
+  {
+   "navn": "Trospium",
+   "atc": "G04BD09",
+   "skaar": 3,
+   "tabell": 2
+  },
+  {
+   "navn": "Darifenacin",
+   "atc": "G04BD10",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Fesoterodine",
+   "atc": "G04BD11",
+   "skaar": 3,
+   "tabell": 2
+  },
+  {
+   "navn": "Dexamethasone",
+   "atc": "H02AB02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Methylprednisolone",
+   "atc": "H02AB04",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Prednisolone",
+   "atc": "H02AB06",
+   "skaar": 1,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir A07EA01. Systemisk prednisolon har ATC H02AB06."
+  },
+  {
+   "navn": "Prednisone",
+   "atc": "H02AB07",
+   "skaar": 1,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir A07EA03. Systemisk prednison har ATC H02AB07."
+  },
+  {
+   "navn": "Triamcinolone",
+   "atc": "H02AB08",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Hydrocortisone",
+   "atc": "H02AB09",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Thiamazole",
+   "atc": "H03BB02",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Teriparatide",
+   "atc": "H05AA02",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Ampicillin",
+   "atc": "J01CA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Piperacillin",
+   "atc": "J01CA12",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Clindamycin",
+   "atc": "J01FF01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Gentamicin",
+   "atc": "J01GB03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Vancomycin",
+   "atc": "J01XA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Methotrexate",
+   "atc": "L01BA01",
+   "skaar": 1,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir L04AX03. Metotreksat har også ATC L01BA01."
+  },
+  {
+   "navn": "Vemurafenib",
+   "atc": "L01XE15",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Ciclosporin",
+   "atc": "L04AD01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Azathioprine",
+   "atc": "L04AX01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Methotrexate",
+   "atc": "L04AX03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Ketorolac",
+   "atc": "M01AB15",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Celecoxib",
+   "atc": "M01AH01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Etoricoxib",
+   "atc": "M01AH05",
+   "skaar": 1,
+   "tabell": 3
+  },
+  {
+   "navn": "Pancuronium",
+   "atc": "M03AC01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Methocarbamol",
+   "atc": "M03BA03",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Baclofen",
+   "atc": "M03BX01",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Tizanidine",
+   "atc": "M03BX02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Colchicine",
+   "atc": "M04AC01",
+   "skaar": 0,
+   "tabell": 2
+  },
+  {
+   "navn": "Morphine",
+   "atc": "N02AA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Oxycodone",
+   "atc": "N02AA05",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Oxycodone",
+   "atc": "N02AA55",
+   "skaar": 1,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Oksykodon i kombinasjon med nalokson har ATC N02AA55."
+  },
+  {
+   "navn": "Pethidine",
+   "atc": "N02AB02",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Fentanyl",
+   "atc": "N02AB03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Piritramide",
+   "atc": "N02AC03",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Codeine",
+   "atc": "N02AJ06",
+   "skaar": 1,
+   "tabell": 2,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir R05DA04. Kodein i kombinasjon med paracetamol har ATC N02AJ06."
+  },
+  {
+   "navn": "Tramadol",
+   "atc": "N02AJ13",
+   "skaar": 2,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Tramadol i kombinasjon med paracetamol har ATC N02AJ13."
+  },
+  {
+   "navn": "Tramadol",
+   "atc": "N02AX02",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Tilidine/Naloxone",
+   "atc": "N02AX51",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Metamizole",
+   "atc": "N02BB02",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Sumatriptan",
+   "atc": "N02CC01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Naratriptan",
+   "atc": "N02CC02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Zolmitriptan",
+   "atc": "N02CC03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Phenobarbital",
+   "atc": "N03AA02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Clonazepam",
+   "atc": "N03AE01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Carbamazepine",
+   "atc": "N03AF01",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Oxcarbazepine",
+   "atc": "N03AF02",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Valproic acid",
+   "atc": "N03AG01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Trihexyphenidyl",
+   "atc": "N04AA01",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Procyclidine",
+   "atc": "N04AA04",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Orphenadrine",
+   "atc": "N04AB02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Levodopa",
+   "atc": "N04BA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Levodopa",
+   "atc": "N04BA02",
+   "skaar": 1,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir N04BA01. Levodopa med dekarboksylasehemmer har ATC N04BA02."
+  },
+  {
+   "navn": "Levodopa",
+   "atc": "N04BA03",
+   "skaar": 1,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Levodopa med dekarboksylasehemmer og COMT-hemmer har ATC N04BA03."
+  },
+  {
+   "navn": "Amantadine",
+   "atc": "N04BB01",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Bromocriptine",
+   "atc": "N04BC01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Pramipexole",
+   "atc": "N04BC05",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Rotigotine patch",
+   "atc": "N04BC09",
+   "skaar": 1,
+   "tabell": 3
+  },
+  {
+   "navn": "Selegiline",
+   "atc": "N04BD01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Entacapone",
+   "atc": "N04BX02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Levomepromazine",
+   "atc": "N05AA02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Fluphenazine",
+   "atc": "N05AB02",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Perphenazine",
+   "atc": "N05AB03",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Thioridazine",
+   "atc": "N05AC02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Haloperidol",
+   "atc": "N05AD01",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Pipamperone",
+   "atc": "N05AD05",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Ziprasidone",
+   "atc": "N05AE04",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Pimozide",
+   "atc": "N05AG02",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Loxapine",
+   "atc": "N05AH01",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Clozapine",
+   "atc": "N05AH02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Olanzapine",
+   "atc": "N05AH03",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Quetiapine",
+   "atc": "N05AH04",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Asenapine",
+   "atc": "N05AH05",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Lithium",
+   "atc": "N05AN01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Risperidone",
+   "atc": "N05AX08",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Aripiprazole",
+   "atc": "N05AX12",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Paliperidone",
+   "atc": "N05AX13",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Diazepam",
+   "atc": "N05BA01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Chlordiazepoxide",
+   "atc": "N05BA02",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Oxazepam",
+   "atc": "N05BA04",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Clorazepate",
+   "atc": "N05BA05",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Lorazepam",
+   "atc": "N05BA06",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Alprazolam",
+   "atc": "N05BA12",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Hydroxyzine",
+   "atc": "N05BB01",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Flurazepam",
+   "atc": "N05CD01",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Flunitrazepam",
+   "atc": "N05CD03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Triazolam",
+   "atc": "N05CD05",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Temazepam",
+   "atc": "N05CD07",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Midazolam",
+   "atc": "N05CD08",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Scopolamine",
+   "atc": "N05CM05",
+   "skaar": 3,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir A04AD01. Skopolamin har også ATC N05CM05."
+  },
+  {
+   "navn": "Imipramine",
+   "atc": "N06AA02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Clomipramine",
+   "atc": "N06AA04",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Opipramol",
+   "atc": "N06AA05",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Trimipramine",
+   "atc": "N06AA06",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Amitriptyline",
+   "atc": "N06AA09",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Nortriptyline",
+   "atc": "N06AA10",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Doxepin",
+   "atc": "N06AA12",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Maprotiline",
+   "atc": "N06AA21",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Fluoxetine",
+   "atc": "N06AB03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Citalopram",
+   "atc": "N06AB04",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Paroxetine",
+   "atc": "N06AB05",
+   "skaar": 2,
+   "tabell": 2
+  },
+  {
+   "navn": "Sertraline",
+   "atc": "N06AB06",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Fluvoxamine",
+   "atc": "N06AB08",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Escitalopram",
+   "atc": "N06AB10",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Trazodone",
+   "atc": "N06AX05",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Mirtazapine",
+   "atc": "N06AX11",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Bupropion",
+   "atc": "N06AX12",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Venlafaxine",
+   "atc": "N06AX16",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Agomelatine",
+   "atc": "N06AX22",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Methadone",
+   "atc": "N07BC02",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Pseudoephedrine",
+   "atc": "R01BA02",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Fenoterol inhalative",
+   "atc": "R03AC04",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Formoterol inhalative",
+   "atc": "R03AC13",
+   "skaar": 0,
+   "tabell": 3
+  },
+  {
+   "navn": "Ipratropium inhalative",
+   "atc": "R03BB01",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Tiotropium inhalative",
+   "atc": "R03BB04",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Aclidinium inhalative",
+   "atc": "R03BB05",
+   "skaar": 1,
+   "tabell": 3
+  },
+  {
+   "navn": "Glycopyrronium inhalative",
+   "atc": "R03BB06",
+   "skaar": 1,
+   "tabell": 3
+  },
+  {
+   "navn": "Theophylline",
+   "atc": "R03DA04",
+   "skaar": 2,
+   "tabell": 1
+  },
+  {
+   "navn": "Guaifenesin",
+   "atc": "R05CA03",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Codeine",
+   "atc": "R05DA04",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Dextromethorphan",
+   "atc": "R05DA09",
+   "skaar": 1,
+   "tabell": 1
+  },
+  {
+   "navn": "Diphenhydramine",
+   "atc": "R06AA02",
+   "skaar": 3,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir A04AB05. Difenhydramin har også ATC R06AA02."
+  },
+  {
+   "navn": "Clemastine",
+   "atc": "R06AA04",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Doxylamine",
+   "atc": "R06AA09",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Dimenhydrinate",
+   "atc": "R06AA11",
+   "skaar": 3,
+   "tabell": 1,
+   "egetTillegg": true,
+   "begrunnelse": "Artikkelen oppgir A04AB02 (tysk ATC-kode). Dimenhydrinat har WHO-kode R06AA11."
+  },
+  {
+   "navn": "Dimetindene",
+   "atc": "R06AB03",
+   "skaar": 1,
+   "tabell": 3
+  },
+  {
+   "navn": "Chlorpheniramine",
+   "atc": "R06AB04",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Promethazine",
+   "atc": "R06AD02",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Cetirizine",
+   "atc": "R06AE07",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Levocetirizine",
+   "atc": "R06AE09",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Cyproheptadine",
+   "atc": "R06AX02",
+   "skaar": 3,
+   "tabell": 1
+  },
+  {
+   "navn": "Loratadine",
+   "atc": "R06AX13",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Fexofenadine",
+   "atc": "R06AX26",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Desloratadine",
+   "atc": "R06AX27",
+   "skaar": 1,
+   "tabell": 2
+  },
+  {
+   "navn": "Sevelamer",
+   "atc": "V03AE02",
+   "skaar": 0,
+   "tabell": 3
+  }
+ ]
+}

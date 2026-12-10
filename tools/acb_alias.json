@@ -1,0 +1,60 @@
+{
+  "forklaring": "Egne tillegg til Kiesel 2018: andre ATC-koder for SAMME virkestoff og systemisk bruk, slik at norske preparater treffer. Skåren arves uendret fra artikkelen. Ingen nye virkestoff er lagt til. Artikkelen vurderte ikke kombinasjonspreparater. Kombinasjonskodene under er pilotens tolkning og får skåren til det ene virkestoffet.",
+  "tillegg": [
+    {
+      "atc": "H02AB06",
+      "sammeSom": "Prednisolone",
+      "begrunnelse": "Artikkelen oppgir A07EA01. Systemisk prednisolon har ATC H02AB06."
+    },
+    {
+      "atc": "H02AB07",
+      "sammeSom": "Prednisone",
+      "begrunnelse": "Artikkelen oppgir A07EA03. Systemisk prednison har ATC H02AB07."
+    },
+    {
+      "atc": "L01BA01",
+      "sammeSom": "Methotrexate",
+      "begrunnelse": "Artikkelen oppgir L04AX03. Metotreksat har også ATC L01BA01."
+    },
+    {
+      "atc": "R06AA02",
+      "sammeSom": "Diphenhydramine",
+      "begrunnelse": "Artikkelen oppgir A04AB05. Difenhydramin har også ATC R06AA02."
+    },
+    {
+      "atc": "N05CM05",
+      "sammeSom": "Scopolamine",
+      "begrunnelse": "Artikkelen oppgir A04AD01. Skopolamin har også ATC N05CM05."
+    },
+    {
+      "atc": "N04BA02",
+      "sammeSom": "Levodopa",
+      "begrunnelse": "Artikkelen oppgir N04BA01. Levodopa med dekarboksylasehemmer har ATC N04BA02."
+    },
+    {
+      "atc": "N04BA03",
+      "sammeSom": "Levodopa",
+      "begrunnelse": "Levodopa med dekarboksylasehemmer og COMT-hemmer har ATC N04BA03."
+    },
+    {
+      "atc": "N02AJ06",
+      "sammeSom": "Codeine",
+      "begrunnelse": "Artikkelen oppgir R05DA04. Kodein i kombinasjon med paracetamol har ATC N02AJ06."
+    },
+    {
+      "atc": "N02AA55",
+      "sammeSom": "Oxycodone",
+      "begrunnelse": "Oksykodon i kombinasjon med nalokson har ATC N02AA55."
+    },
+    {
+      "atc": "N02AJ13",
+      "sammeSom": "Tramadol",
+      "begrunnelse": "Tramadol i kombinasjon med paracetamol har ATC N02AJ13."
+    },
+    {
+      "atc": "R06AA11",
+      "sammeSom": "Dimenhydrinate",
+      "begrunnelse": "Artikkelen oppgir A04AB02 (tysk ATC-kode). Dimenhydrinat har WHO-kode R06AA11."
+    }
+  ]
+}

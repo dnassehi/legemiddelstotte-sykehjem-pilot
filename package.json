@@ -1,0 +1,11 @@
+{
+  "name": "legemiddelstotte-sykehjem-pilot",
+  "version": "0.1.0-pilot",
+  "private": true,
+  "type": "module",
+  "description": "Pilot: regelbasert legemiddelstøtte for sykehjem. Ikke til klinisk bruk.",
+  "scripts": {
+    "test": "node --test \"tests/enhet/*.test.js\"",
+    "serve": "python3 -m http.server 8080 --bind 127.0.0.1 --directory app"
+  }
+}

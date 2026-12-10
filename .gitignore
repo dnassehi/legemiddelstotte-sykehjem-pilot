@@ -1,0 +1,9 @@
+# Rådata og kildetekster som ikke skal i repoet (størrelse eller opphavsrett)
+data/raw/
+# Lokal arbeidsrapport
+RAPPORT.md
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+lokalt/
