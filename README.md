@@ -116,7 +116,7 @@ Koblingen fra kriterier og klasser til ATC-koder er pilotens egen og er ikke hen
 | Enhetstester, regler | `tests/enhet/*.test.js` | Positivt og negativt tilfelle for hver STOPPFrail-regel, hver nyreregel og hver fallklasse. Grenseverdier, manglende data, fritekst, antikolinerg sum, interaksjonssøk, tidspunkter, svelgevansker, motor og demokasus |
 | Enhetstester, tekst og sikkerhet | `tests/enhet/tekstregler.test.js` | CSP, noindex, banner, ingen lagring, ingen eksterne adresser, ingen `innerHTML` |
 | Enhetstester, import | `tests/fest/test_fest_import.py` | FEST-import mot en liten konstruert XML-fil, bygging av antikolinerg skala, samsvar mellom genererte filer |
-| Ende-til-ende | `tests/e2e/test_e2e.py` | 15 tester i headless Chromium: bekreftelse før bruk, banner, demokasus, søk, fritekst, utdatert resultat, utskrift, ingen lagring og ingen eksterne kall, mobilbredde |
+| Ende-til-ende | `tests/e2e/test_e2e.py` | 16 tester i headless Chromium: bekreftelse før bruk, banner, demokasus, søk, fritekst, kombinasjonspreparat, utdatert resultat, utskrift, ingen lagring og ingen eksterne kall, mobilbredde |
 
 ```bash
 node --test "tests/enhet/*.test.js"                 # krever Node 20 eller nyere
@@ -163,7 +163,7 @@ Tre konstruerte kasus følger med (`app/js/demokasus.js`). Ingen bygger på virk
 Faglig:
 
 - Ingen kliniker har gått gjennom regeltekstene eller ATC-koblingene.
-- STOPPFrail E1 og E2 (syrehemmere), G4 og G5 (NSAID og kortikosteroider), D1 (antipsykotika) og J2 (folsyre) avhenger av dose eller varighet, som piloten ikke registrerer. De vises alltid som betinget.
+- STOPPFrail E1 og E2 (syrehemmere), G4 og G5 (NSAID og kortikosteroider), D1 (antipsykotika) og J2 (folsyre) avhenger av dose eller varighet, som piloten ikke registrerer. De vises alltid som betinget. G4 og G5 tar også med legemidler ført som ved behov, fordi piloten ikke vet hvor ofte de gis, og perorale former som FEST fører med administrasjonsveien "Bruk i munnhulen" (munnsmeltende film, smeltetablett).
 - STOPPFrail C1 (platehemmere) kan ikke skille primær- fra sekundærforebygging sikkert ut fra tre avkrysningsdiagnoser. B3 (antianginøse midler) er alltid betinget av samme grunn.
 - Aldersgrensen 65 år for STOPPFrail er pilotens egen. Artikkelen oppgir ingen alder.
 - STOPPFrail B1 omfatter ikke PCSK9-hemmere, bempedoinsyre, inklisiran og omega-3. J1 omfatter ikke rene B-vitaminkombinasjoner. Romosozumab (G3) og vibegron (H2) er tatt med som merkede utvidelser.

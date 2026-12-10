@@ -254,6 +254,21 @@ class E2E(unittest.TestCase):
         bredde = self.side.evaluate("document.documentElement.scrollWidth")
         self.assertLessEqual(bredde, 395, "siden skal ikke rulle sidelengs på mobil")
 
+    def test_16_kombinasjonspreparat_og_munnsmeltende_film(self):
+        # Falsk trygghet: kombinasjonspreparat skal gi synlig varsel i nyremodulen,
+        # og systemisk kortikosteroid som film i munnen skal fanges av STOPPFrail G5.
+        self.aapne()
+        self.side.select_option("#demovalg", "demo-a")
+        self.legg_til("janumet", "Janumet tab 50 mg/1000 mg")
+        self.legg_til("zeqmelit", "Zeqmelit munnsmeltende film 4 mg")
+        self.kjor()
+        r = self.regler()
+        self.assertIn("NYRE-kombinasjon-A10BD07", r)
+        self.assertIn("STOPPFrail-G5", r)
+        kombi = self.side.locator("article.funn[data-regel='NYRE-kombinasjon-A10BD07']").inner_text()
+        self.assertIn("ikke vurdert", kombi)
+        self.assertIn("ikke dekket av nyrereglene", self.side.inner_text("#res-varsler"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

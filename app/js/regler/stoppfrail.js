@@ -5,7 +5,7 @@
 //
 // Koblingen fra kriterium til ATC-koder er pilotens egen operasjonalisering og er
 // ikke en del av originalartikkelen.
-import { NIVA, funn, harAtc, kjente, erOral, tall } from '../kjerne/felles.js';
+import { NIVA, funn, harAtc, kjente, erPeroral, tall } from '../kjerne/felles.js';
 
 export const KILDE_STOPPFRAIL = {
   navn: 'Curtin D, Gallagher P, O\'Mahony D. STOPPFrail version 2. Age Ageing 2021;50(2):465-471',
@@ -35,6 +35,18 @@ const DIAGNOSENAVN = {
 function oppfylt(utlosere = [], merknad = '') { return { status: 'oppfylt', utlosere, merknad }; }
 function betinget(utlosere = [], merknad = '') { return { status: 'betinget', utlosere, merknad }; }
 function ikke() { return { status: 'ikke', utlosere: [], merknad: '' }; }
+
+const VARIGHET_2_MND = 'Brukt i 2 måneder eller mer: må kontrolleres (varighet registreres ikke i piloten)';
+
+// G4 og G5 gjelder regelmessig bruk. Legemidler ført som ved behov tas også med,
+// fordi piloten ikke vet hvor ofte de faktisk gis.
+function bruksmonster(treff) {
+  const ut = [];
+  if (treff.some((l) => l.fast)) ut.push('Legemidlet er ført som fast peroral behandling');
+  const behov = treff.filter((l) => !l.fast);
+  if (behov.length) ut.push(`Ført som ved behov: ${behov.map((l) => l.navn).join(', ')}. Kriteriet gjelder regelmessig bruk. Kontroller hvor ofte legemidlet faktisk gis`);
+  return ut;
+}
 
 /**
  * Hver regel:
@@ -208,21 +220,21 @@ export const REGLER = [
   {
     id: 'STOPPFrail-G4', tittel: 'Perorale NSAID over tid',
     atc: ['M01AA', 'M01AB', 'M01AC', 'M01AE', 'M01AG', 'M01AH'],
-    atcForklaring: 'Perorale NSAID (butylpyrazolidiner, eddiksyrederivater, oksikamer, propionsyrederivater, fenamater og koksiber)',
-    filter: (lm) => erOral(lm) && lm.fast,
+    atcForklaring: 'Perorale NSAID (butylpyrazolidiner, eddiksyrederivater, oksikamer, propionsyrederivater, fenamater og koksiber), både faste og ved behov',
+    filter: (lm) => erPeroral(lm),
     kriterium: 'Langvarig bruk av perorale NSAID er oppført som mulig uhensiktsmessig.',
     begrunnelse: 'Økt risiko for bivirkninger (magesår, blødning, forverret hjertesvikt) ved regelmessig bruk i 2 måneder eller mer.',
-    vilkar: () => betinget(['Legemidlet er ført som fast peroral behandling', 'Brukt i 2 måneder eller mer: må kontrolleres (varighet registreres ikke i piloten)']),
+    vilkar: (p, treff) => betinget([...bruksmonster(treff), VARIGHET_2_MND]),
   },
   {
     id: 'STOPPFrail-G5', tittel: 'Perorale kortikosteroider over tid',
     atc: ['H02AB'],
-    atcForklaring: 'Glukokortikoider til systemisk bruk',
-    filter: (lm) => erOral(lm) && lm.fast,
+    atcForklaring: 'Glukokortikoider til systemisk bruk i peroral form, inkludert munnsmeltende film, både faste og ved behov',
+    filter: (lm) => erPeroral(lm),
     kriterium: 'Langvarig bruk av perorale kortikosteroider er oppført som mulig uhensiktsmessig. Vurder forsiktig dosereduksjon og seponering.',
     begrunnelse: 'Økt risiko for alvorlige bivirkninger (lavenergibrudd, proksimal myopati, magesår) ved regelmessig bruk i 2 måneder eller mer.',
-    vilkar: () => betinget(
-      ['Legemidlet er ført som fast peroral behandling', 'Brukt i 2 måneder eller mer: må kontrolleres (varighet registreres ikke i piloten)'],
+    vilkar: (p, treff) => betinget(
+      [...bruksmonster(treff), VARIGHET_2_MND],
       'Piloten kan ikke skille substitusjonsbehandling, for eksempel ved binyrebarksvikt, fra annen bruk. Kontroller indikasjonen.',
     ),
   },

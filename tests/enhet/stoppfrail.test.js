@@ -23,8 +23,8 @@ const TILFELLER = [
   ['STOPPFrail-G1', [{}, [lm('A12AA04')], 'betinget'], [[{}, [lm('A11CC05')]], [{}, [lm('A12BA01')]]]],
   ['STOPPFrail-G2', [{}, [lm('A11CC05')], 'vurder'], [[{}, [lm('A11CC03')]], [{}, [lm('A12AA04')]]]],
   ['STOPPFrail-G3', [{ diagnoser: { osteoporose: true } }, [lm('M05BA04')], 'vurder'], [[{ diagnoser: { osteoporose: true } }, [lm('G03XC01')]], [{ diagnoser: { osteoporose: true } }, [lm('M05BC01')]]]],
-  ['STOPPFrail-G4', [{}, [lm('M01AE01')], 'betinget'], [[{}, [lm('M01AE01', { fast: false })]], [{}, [lm('M01AE01', { veier: ['Bruk på hud'] })]], [{}, [lm('M01AX05')]], [{}, [lm('N02BE01')]]]],
-  ['STOPPFrail-G5', [{}, [lm('H02AB06')], 'betinget'], [[{}, [lm('H02AB06', { fast: false })]], [{}, [lm('H02AB04', inj)]], [{}, [lm('A07EA06')]]]],
+  ['STOPPFrail-G4', [{}, [lm('M01AE01')], 'betinget'], [[{}, [lm('M01AE01', { veier: ['Bruk på hud'] })]], [{}, [lm('M01AX05')]], [{}, [lm('N02BE01')]]]],
+  ['STOPPFrail-G5', [{}, [lm('H02AB06')], 'betinget'], [[{}, [lm('H02AB04', inj)]], [{}, [lm('A07EA06')]]]],
   ['STOPPFrail-H1', [{ kjonn: 'mann', klinisk: { kateter: 'ja' } }, [lm('G04CA02')], 'vurder'], [[{ kjonn: 'kvinne', klinisk: { kateter: 'ja' } }, [lm('G04CA02')]], [{ kjonn: 'mann', klinisk: { kateter: 'nei' } }, [lm('G04CB01')]], [{ kjonn: 'mann', klinisk: { kateter: 'ja' } }, [lm('G04BD08')]], [{ kjonn: 'mann', klinisk: { kateter: 'ja' } }, [lm('C02CA06')]]]],
   ['STOPPFrail-H2', [{ klinisk: { vedvarendeInkontinens: 'ja' } }, [lm('G04BD12')], 'vurder'], [[{ klinisk: { vedvarendeInkontinens: 'nei' } }, [lm('G04BD08')]], [{ klinisk: { vedvarendeInkontinens: 'ja' } }, [lm('G04CA02')]], [{ klinisk: { vedvarendeInkontinens: 'ja' } }, [lm('G04BE03')]]]],
   ['STOPPFrail-I1', [{ hba1c: 48, diagnoser: { diabetes: true } }, [lm('A10BA02')], 'vurder'], [[{ hba1c: 48, diagnoser: { diabetes: true } }, [lm('C10AA01')]]]],
@@ -134,4 +134,21 @@ test('funn har regel-ID, utløsere, begrunnelse og kilde med lenke', () => {
 });
 test('25 kriterier er dekket: 21 automatiske og 4 manuelle', () => {
   assert.equal(REGLER.length, 21); assert.equal(IKKE_AUTOMATISKE.length, 4);
+});
+
+test('G4 og G5: ved behov gir betinget funn med egen utløser', () => {
+  for (const [id, atc] of [['STOPPFrail-G4', 'M01AE01'], ['STOPPFrail-G5', 'H02AB06']]) {
+    const f = finn(kjor(skropelig(), [lm(atc, { fast: false, navn: 'Behovsmiddel' })]).funn, id);
+    assert.ok(f, id);
+    assert.equal(f.niva, 'betinget');
+    assert.ok(f.utlosere.some((u) => /Ført som ved behov: Behovsmiddel/.test(u)));
+    assert.ok(!f.utlosere.some((u) => /ført som fast/.test(u)));
+  }
+});
+
+test('G5: munnsmeltende film med vei "Bruk i munnhulen" regnes som peroral', () => {
+  const film = { form: 'Munnsmeltende film', veier: ['Bruk i munnhulen'] };
+  assert.ok(finn(kjor(skropelig(), [lm('H02AB02', film)]).funn, 'STOPPFrail-G5'));
+  // Lokal behandling i munnhulen (for eksempel munnpasta) regnes ikke som peroral.
+  assert.ok(!finn(kjor(skropelig(), [lm('H02AB02', { form: 'Munnpasta', veier: ['Bruk i munnhulen'] })]).funn, 'STOPPFrail-G5'));
 });

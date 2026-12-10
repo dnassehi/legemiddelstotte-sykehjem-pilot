@@ -67,3 +67,29 @@ Disse er ikke endret og er ført opp under kjente mangler i README:
 ## Kontrollert uten avvik
 
 Ordlyd og logikk for STOPPFrail A1 til A3, B2, C1, C2, D1, D2, E1, E2, F1, F2, G1, G2, G4, G5, H1, I1 (tekst), J1 og J2. Nyregrensene for metformin, nitrofurantoin, alendronat, sitagliptin, apiksaban, memantin, pregabalin og gabapentin. Begge nyreformlene. Alle 14 STOPPFall-klasser. Alle skår 2 og 3 i den antikolinerge skalaen og antall per skår.
+
+## Andre kontrollrunde (10.12.2026, etter publisering)
+
+En ny agent (Claude Fable 5.2) gikk gjennom regelinnholdet på nytt uten å bygge på den første kontrollens konklusjoner. Den leste regelfilene linje for linje mot kildetekstene og kjørte egne scenarier mot hele FEST-uttrekket.
+
+Kontrollert uten avvik:
+
+- alle 25 STOPPFrail-kriterier og de tre inngangskriteriene mot tabell 2 i Curtin 2021, og ATC-koblingene for hver regel
+- alle grenser og doser i de elleve nyrereglene og de tre tilleggsreglene mot preparatomtalene
+- CKD-EPI 2009 og Cockcroft-Gault, regnet etter for hånd på fire eksempler
+- de 14 STOPPFall-klassene og terskelen i den antikolinerge skalaen, med stikkprøve av ti skår
+- at tom legemiddelliste, fritekstlegemiddel, manglende alder, vekt, kreatinin og eGFR, og kombinasjonspreparater gir synlig varsel
+- at alle kildelenker i reglene svarer
+
+Funn som er rettet:
+
+1. STOPPFrail G5 fanget ikke deksametason munnsmeltende film (seks oppføringer i FEST), fordi FEST fører formen med administrasjonsveien "Bruk i munnhulen" og regelen krevde "Oral bruk". G4 og G5 regner nå munnsmeltende film, smeltetablett og lyofilisattablett som peroral bruk. Lokal behandling i munnhulen utløser fortsatt ikke regelen.
+2. STOPPFrail G4 og G5 var tause for NSAID og kortikosteroider ført som ved behov. Kriteriene gjelder regelmessig bruk, men piloten vet ikke hvor ofte et behovslegemiddel gis. De gir nå betinget funn med egen utløsertekst som ber legen kontrollere faktisk bruk.
+
+Begge rettelsene er dekket av nye enhetstester, og kombinasjonspreparat og munnsmeltende film er dekket av en ny ende-til-ende-test.
+
+Vurdert og ikke endret:
+
+- Dabigatran uten oppgitt alder gir ikke eget funn om alderskriteriet. Uten alder kan kreatininclearance ikke beregnes, så funnet "nyrefunksjon kan ikke vurderes" vises uansett med alder oppført som manglende.
+- Oppføringer i FEST uten ATC-kode (253 stykker) behandles som fritekst og gir varselet "ikke sjekket mot noen regel".
+

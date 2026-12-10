@@ -30,6 +30,17 @@ export function erOral(lm) {
   return Array.isArray(lm.veier) && lm.veier.includes('Oral bruk');
 }
 
+/**
+ * Systemisk inntak gjennom munnen. Omfatter i tillegg til "Oral bruk" former som
+ * legges i munnen og svelges etter oppløsning, og som FEST fører med
+ * administrasjonsveien "Bruk i munnhulen" (for eksempel deksametason munnsmeltende film).
+ */
+export function erPeroral(lm) {
+  if (erOral(lm)) return true;
+  return Array.isArray(lm.veier) && lm.veier.includes('Bruk i munnhulen')
+    && /munnsmeltende|smeltetablett|lyofilisattablett/i.test(lm.form || '');
+}
+
 /** Lager et funn med faste felt. Kaster feil hvis obligatoriske felt mangler. */
 export function funn({ id, modul, niva, tittel, utlosere, tekst, begrunnelse, kilde, legemidler, lenker }) {
   if (!id || !modul || !niva || !tittel || !kilde || !kilde.navn) {

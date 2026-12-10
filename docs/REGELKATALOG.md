@@ -106,14 +106,14 @@ Modulen kjøres bare når alle tre inngangskriteriene er bekreftet og alder er 6
 
 - Kriterium (egne ord): Langvarig bruk av perorale NSAID er oppført som mulig uhensiktsmessig.
 - Begrunnelse: Økt risiko for bivirkninger (magesår, blødning, forverret hjertesvikt) ved regelmessig bruk i 2 måneder eller mer.
-- Utløses av ATC: `M01AA`, `M01AB`, `M01AC`, `M01AE`, `M01AG`, `M01AH` (Perorale NSAID (butylpyrazolidiner, eddiksyrederivater, oksikamer, propionsyrederivater, fenamater og koksiber))
+- Utløses av ATC: `M01AA`, `M01AB`, `M01AC`, `M01AE`, `M01AG`, `M01AH` (Perorale NSAID (butylpyrazolidiner, eddiksyrederivater, oksikamer, propionsyrederivater, fenamater og koksiber), både faste og ved behov)
 - Tilleggsvilkår per legemiddel: peroral administrasjonsvei og ført som fast behandling
 
 #### STOPPFrail-G5: Perorale kortikosteroider over tid
 
 - Kriterium (egne ord): Langvarig bruk av perorale kortikosteroider er oppført som mulig uhensiktsmessig. Vurder forsiktig dosereduksjon og seponering.
 - Begrunnelse: Økt risiko for alvorlige bivirkninger (lavenergibrudd, proksimal myopati, magesår) ved regelmessig bruk i 2 måneder eller mer.
-- Utløses av ATC: `H02AB` (Glukokortikoider til systemisk bruk)
+- Utløses av ATC: `H02AB` (Glukokortikoider til systemisk bruk i peroral form, inkludert munnsmeltende film, både faste og ved behov)
 - Tilleggsvilkår per legemiddel: peroral administrasjonsvei og ført som fast behandling
 
 #### STOPPFrail-H1: Prostatamidler hos menn med permanent kateter
