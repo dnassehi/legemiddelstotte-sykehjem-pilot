@@ -136,3 +136,13 @@ th { font-size: .85rem; background: #f0f3f6; }
 }
 .flerlinje { white-space: pre-line; }
 .lm-tabell select { min-width: 7.5rem; }
+
+/* Doseringsintervall og sikkerhetsvarsler */
+.merke.advarsel { color: #fff; background: #8b0000; border-color: #8b0000; }
+.funn.advarsel { border-left-color: #8b0000; border-color: #8b0000; border-width: 2px; border-left-width: 10px; background: var(--fare-bg); }
+.bruk select { display: block; margin-bottom: .3rem; }
+.tider.ikke-daglig { grid-template-columns: minmax(7rem, 1fr) minmax(9rem, 2fr); }
+.tidstabell caption { text-align: left; font-weight: 700; padding: .3rem 0; }
+@media print { .funn.advarsel { border-color: #000; background: none; } .merke.advarsel { color: #000; background: none; border-color: #000; } }
+.bruk select[hidden] { display: none; }
+.bruk select { min-width: 9rem; }

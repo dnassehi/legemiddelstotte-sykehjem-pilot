@@ -1,6 +1,7 @@
 // Administrasjonstidspunkter: oversikt og forsiktige merknader.
 // Modulen foreslår aldri doseendring. Forholdsregler ved inntak hentes fra FEST.
 import { NIVA, funn } from '../kjerne/felles.js';
+import { erDaglig, intervallNavn } from '../kjerne/intervall.js';
 
 export const TIDSPUNKTER = [
   { id: 'morgen', navn: 'Morgen', ca: 'ca. kl. 08' },
@@ -38,7 +39,10 @@ function spcLenke(lm) {
 }
 
 export function vurderTidspunkter(pasient, legemidler) {
-  const faste = legemidler.filter((l) => l.fast);
+  // Bare faste legemidler som gis daglig telles i døgnoversikten. Legemidler med lengre
+  // intervall vises i egen oversikt (modulen for doseringsintervall).
+  const faste = legemidler.filter((l) => l.fast && erDaglig(l));
+  const ikkeDaglige = legemidler.filter((l) => l.fast && !erDaglig(l));
   const behov = legemidler.filter((l) => !l.fast);
   const oversikt = TIDSPUNKTER.map((t) => ({
     ...t,
@@ -50,15 +54,18 @@ export function vurderTidspunkter(pasient, legemidler) {
   const runder = oversikt.filter((o) => o.legemidler.length > 0);
   const ut = [];
 
-  if (faste.length) {
+  if (faste.length || ikkeDaglige.length) {
     ut.push(funn({
       id: 'TID-oversikt', modul: 'tidspunkt', niva: NIVA.INFO,
-      tittel: `Faste legemidler gis på ${runder.length} tidspunkter per døgn`,
-      utlosere: runder.map((o) => `${o.navn} (${o.ca}): ${o.legemidler.length} legemidler`),
-      tekst: 'Oversikten bygger bare på tidspunktene som er lagt inn. Den sier ikke noe om hvorvidt tidspunktene er riktige.',
+      tittel: `Faste daglige legemidler gis på ${runder.length} tidspunkter per døgn`,
+      utlosere: [
+        ...runder.map((o) => `${o.navn} (${o.ca}): ${o.legemidler.length} legemidler`),
+        ...(ikkeDaglige.length ? [`Ikke talt med, fordi de ikke gis daglig: ${ikkeDaglige.map((l) => `${l.navn} (${intervallNavn(l).toLowerCase()})`).join(', ')}`] : []),
+      ],
+      tekst: `Oversikten bygger bare på tidspunktene som er lagt inn. Den sier ikke noe om hvorvidt tidspunktene er riktige.${ikkeDaglige.length ? ' Legemidler som gis sjeldnere enn daglig, kommer i tillegg på de dagene de gis. Se egen oversikt.' : ''}`,
       begrunnelse: 'Ren opptelling av innlagte tidspunkter.',
       kilde: { navn: 'Innlagte opplysninger i kasuset', url: '' },
-      legemidler: faste.map((l) => l.navn),
+      legemidler: [...faste, ...ikkeDaglige].map((l) => l.navn),
     }));
   }
   for (const l of utenTid) {
@@ -104,6 +111,20 @@ export function vurderTidspunkter(pasient, legemidler) {
         }
       }
     }
+  }
+
+  // Legemidler som ikke gis daglig, men som FEST sier skal tas adskilt fra andre legemidler.
+  for (const l of ikkeDaglige) {
+    const a = (l.forholdsregler || []).filter((f) => ADSKILT.includes(f));
+    if (!a.length) continue;
+    ut.push(funn({
+      id: `TID-adskilt-ikkedaglig-${l.id}`, modul: 'tidspunkt', niva: NIVA.VURDER,
+      tittel: `Skal tas adskilt fra andre legemidler den dagen det gis: ${l.navn}`,
+      utlosere: [`${l.navn}: FEST angir "${a.join('", "')}"`, `Ført med intervall: ${intervallNavn(l).toLowerCase()}`],
+      tekst: 'Legemidlet gis ikke daglig og står derfor ikke i døgnoversikten. Den dagen det gis, må det gis adskilt fra de øvrige legemidlene, slik forholdsregelen beskriver.',
+      begrunnelse: 'Forholdsregel ved inntak i FEST.',
+      kilde: KILDE_FEST_ADM, legemidler: [l.navn], lenker: spcLenke(l),
+    }));
   }
 
   // T-samling: tidspunkter med ett eller to legemidler som bare gis på dette tidspunktet.

@@ -9,6 +9,8 @@ import { KILDE_ACB } from '../app/js/regler/antikolinerg.js';
 import { KILDE_INTERAKSJON } from '../app/js/regler/interaksjoner.js';
 import { KILDE_CKD_EPI, KILDE_COCKCROFT_GAULT } from '../app/js/kjerne/beregn.js';
 import { IKKE_SJEKKET_FAST, VERSJON } from '../app/js/motor.js';
+import { DOSERINGSREGLER } from '../app/js/regler/dosering.js';
+import { INTERVALLER } from '../app/js/kjerne/intervall.js';
 
 const les = (f) => JSON.parse(fs.readFileSync(new URL(`../app/data/${f}`, import.meta.url)));
 const meta = les('fest-meta.json');
@@ -24,7 +26,7 @@ const intervall = (t) => {
 p('# Regelkatalog', '',
   `Pilotversjon ${VERSJON}. Filen er generert av \`tools/lag_regelkatalog.mjs\` fra regeldefinisjonene i \`app/js/regler/\`. Ikke rediger den for hånd.`, '',
   'Ingen av reglene er klinisk kvalitetssikret. Regeltekstene er laget med KI (Claude Fable 5.2) og kontrollert mot kildene av KI. De må gjennomgås av fagpersoner før eventuell videre bruk.', '',
-  'Nivåer i appen: `hoy` (kontraindikasjon i preparatomtale, eller interaksjon klassifisert som "bør unngås"), `vurder` (kriterium oppfylt), `betinget` (legemidlet er i målgruppen, men vilkår må avklares av lege), `mangler` (kunne ikke vurderes), `info` (opplysning).', '');
+  'Nivåer i appen: `advarsel` (sikkerhetsvarsel: feil doseringsintervall eller seponering uten plan kan gi alvorlig skade), `hoy` (kontraindikasjon i preparatomtale, eller interaksjon klassifisert som "bør unngås"), `vurder` (kriterium oppfylt), `betinget` (legemidlet er i målgruppen, men vilkår må avklares av lege), `mangler` (kunne ikke vurderes), `info` (opplysning).', '');
 
 p('## 1. STOPPFrail versjon 2', '', `Kilde: ${lenke(KILDE_STOPPFRAIL)}. Artikkelen er opphavsrettslig beskyttet (Oxford University Press, alle rettigheter forbeholdt). Kriteriene er derfor gjengitt med egne ord på norsk, og originalteksten er ikke kopiert. Koblingen fra kriterium til ATC-koder er pilotens egen operasjonalisering.`, '',
   'Modulen kjøres bare når alle tre inngangskriteriene er bekreftet og alder er 65 år eller mer. Aldersgrensen er pilotens egen avgrensning. Artikkelen omtaler målgruppen som eldre uten å oppgi alder.', '');
@@ -78,8 +80,9 @@ for (const k of FALLKLASSER) p(`| ${k.id} | ${k.navn} | ${k.atc.join(', ')} | ${
 p(`| ${FALL_ANTIKOLINERGE.id} | ${FALL_ANTIKOLINERGE.navn} | fra antikolinerg skala | |`, '', 'Alle treff samles i ett funn, `FALL-oversikt`, med nivå `vurder`.', '');
 
 p('## 6. Administrasjonstidspunkter', '', 'Kilde: forholdsregler ved inntak i FEST. Modulen foreslår aldri doseendring.', '',
-  '- `TID-oversikt` (`info`): antall tidspunkter per døgn med faste legemidler.',
-  '- `TID-mangler-*` (`mangler`): fast legemiddel uten tidspunkt.',
+  '- `TID-oversikt` (`info`): antall tidspunkter per døgn med faste legemidler som gis daglig. Legemidler med lengre intervall telles ikke med, men nevnes i funnet.',
+  '- `TID-adskilt-ikkedaglig-*` (`vurder`): legemiddel som ikke gis daglig, der FEST angir at det skal tas adskilt fra andre legemidler.',
+  '- `TID-mangler-*` (`mangler`): fast daglig legemiddel uten tidspunkt.',
   '- `TID-sengetid-*` (`vurder`): FEST angir sengetid, men legemidlet er bare ført på morgen, formiddag eller ettermiddag.',
   '- `TID-adskilt-*` (`vurder`): FEST angir at legemidlet skal tas adskilt fra andre legemidler, og det er ført på samme tidspunkt som andre.',
   '- `TID-samling-*` (`betinget`): et tidspunkt har bare ett eller to faste legemidler, som bare gis på dette tidspunktet, og FEST angir ingen forholdsregel knyttet til tidspunkt eller måltid. Legen kan vurdere samling med en annen runde.', '');
@@ -90,6 +93,18 @@ p('## 7. Administrering ved svelgevansker', '', 'Kilde: feltene KanKnuses, KanAp
 
 p('## 8. Dette sjekkes ikke', '', 'Listen vises i alle rapporter:', '');
 for (const t of IKKE_SJEKKET_FAST) p(`- ${t}`);
-p('');
+p('', '## 9. Doseringsintervall og sikkerhetsvarsler', '',
+  `Hvert faste legemiddel har et doseringsintervall: ${INTERVALLER.map((i) => i.navn.toLowerCase()).join(', ')}. Standardvalget er daglig. Legemidler ved behov har ikke intervall.`, '',
+  '- Legemidler som ikke gis daglig, telles ikke i de daglige administrasjonstidspunktene. De vises i egen oversikt (`DOS-oversikt`, nivå `info`), gruppert per intervall.',
+  '- STOPPFrail, interaksjoner, nyrefunksjon, antikolinerg belastning og fallrisiko vurderes uavhengig av intervall.',
+  '- Døgndosefeltet gjelder bare daglige legemidler. For legemidler med lengre intervall sammenlignes dosen aldri med en grense per døgn, og nyrefunnet sier uttrykkelig at sammenligningen ikke er gjort.',
+  '- Piloten kjenner ikke riktig intervall for legemidler flest. Bare reglene under er kontrollert mot en navngitt kilde.', '',
+  '| Regel-ID | Legemidler (ATC) | Når | Begrunnelse | Kilde |', '|---|---|---|---|---|');
+for (const r of DOSERINGSREGLER) {
+  p(`| ${r.id}-* | ${r.atcForklaring} (${r.atc.join(', ')}) | ${r.beskrivelse} | ${r.begrunnelse} | ${[r.kilde, ...(r.lenker || [])].map(lenke).join('. ')} |`);
+}
+p('', '- `DOS-depotform-daglig-*` (`betinget`): depotinjeksjon, implantat eller depotplaster ført med daglig dosering. Dette er en rimelighetskontroll som bare bygger på legemiddelform og preparatnavn i FEST, ikke på preparatomtalen.',
+  '- STOPPFrail-G3 viser til `DOS-denosumab-seponering` når denosumab er blant legemidlene som utløser kriteriet.',
+  '- Preparatomtalen for Prolia som er brukt (hentet desember 2026) omtaler økt risiko for frakturer etter seponering, men nevner ikke multiple vertebrale frakturer uttrykkelig. Varselteksten går ikke lenger enn kildene.', '');
 fs.writeFileSync(new URL('../docs/REGELKATALOG.md', import.meta.url), L.filter((x) => x !== null).join('\n'));
 console.log('Skrev docs/REGELKATALOG.md');

@@ -1,10 +1,10 @@
 # Regelkatalog
 
-Pilotversjon 0.1.0-pilot. Filen er generert av `tools/lag_regelkatalog.mjs` fra regeldefinisjonene i `app/js/regler/`. Ikke rediger den for hånd.
+Pilotversjon 0.2.0-pilot. Filen er generert av `tools/lag_regelkatalog.mjs` fra regeldefinisjonene i `app/js/regler/`. Ikke rediger den for hånd.
 
 Ingen av reglene er klinisk kvalitetssikret. Regeltekstene er laget med KI (Claude Fable 5.2) og kontrollert mot kildene av KI. De må gjennomgås av fagpersoner før eventuell videre bruk.
 
-Nivåer i appen: `hoy` (kontraindikasjon i preparatomtale, eller interaksjon klassifisert som "bør unngås"), `vurder` (kriterium oppfylt), `betinget` (legemidlet er i målgruppen, men vilkår må avklares av lege), `mangler` (kunne ikke vurderes), `info` (opplysning).
+Nivåer i appen: `advarsel` (sikkerhetsvarsel: feil doseringsintervall eller seponering uten plan kan gi alvorlig skade), `hoy` (kontraindikasjon i preparatomtale, eller interaksjon klassifisert som "bør unngås"), `vurder` (kriterium oppfylt), `betinget` (legemidlet er i målgruppen, men vilkår må avklares av lege), `mangler` (kunne ikke vurderes), `info` (opplysning).
 
 ## 1. STOPPFrail versjon 2
 
@@ -261,8 +261,9 @@ Alle treff samles i ett funn, `FALL-oversikt`, med nivå `vurder`.
 
 Kilde: forholdsregler ved inntak i FEST. Modulen foreslår aldri doseendring.
 
-- `TID-oversikt` (`info`): antall tidspunkter per døgn med faste legemidler.
-- `TID-mangler-*` (`mangler`): fast legemiddel uten tidspunkt.
+- `TID-oversikt` (`info`): antall tidspunkter per døgn med faste legemidler som gis daglig. Legemidler med lengre intervall telles ikke med, men nevnes i funnet.
+- `TID-adskilt-ikkedaglig-*` (`vurder`): legemiddel som ikke gis daglig, der FEST angir at det skal tas adskilt fra andre legemidler.
+- `TID-mangler-*` (`mangler`): fast daglig legemiddel uten tidspunkt.
 - `TID-sengetid-*` (`vurder`): FEST angir sengetid, men legemidlet er bare ført på morgen, formiddag eller ettermiddag.
 - `TID-adskilt-*` (`vurder`): FEST angir at legemidlet skal tas adskilt fra andre legemidler, og det er ført på samme tidspunkt som andre.
 - `TID-samling-*` (`betinget`): et tidspunkt har bare ett eller to faste legemidler, som bare gis på dette tidspunktet, og FEST angir ingen forholdsregel knyttet til tidspunkt eller måltid. Legen kan vurdere samling med en annen runde.
@@ -280,6 +281,7 @@ Listen vises i alle rapporter:
 
 - Indikasjon for hvert enkelt legemiddel, og om behandlingen fortsatt er ønsket av pasienten.
 - Underbehandling og manglende legemidler (for eksempel START-kriteriene).
+- Om doseringsintervallet er riktig, utover de få kontrollene i regelkatalogen. Doser som gis per uke, måned eller sjeldnere, sammenlignes ikke med noen grense, og piloten holder ikke rede på når neste dose skal gis.
 - Dosering utover de få nyrefunksjonsreglene som er listet i regelkatalogen. Vanlig dosering, maksimaldoser og doser tilpasset alder eller leverfunksjon er ikke sjekket.
 - Leverfunksjon, elektrolytter, QT-tid, blodtrykk, puls, blodsukker og andre målinger, utover feltene i skjemaet.
 - Allergier, tidligere bivirkninger og legemidler pasienten ikke har tålt.
@@ -288,3 +290,26 @@ Listen vises i alle rapporter:
 - Interaksjoner med mat, alkohol og tobakk, og interaksjoner for virkestoff uten ATC-kode i FEST (for eksempel prikkperikum).
 - Kombinasjonspreparater er bare dekket av regler som uttrykkelig nevner ATC-koden for kombinasjonen.
 - Praktisk gjennomføring av knusing, deling og sondeadministrering.
+
+## 9. Doseringsintervall og sikkerhetsvarsler
+
+Hvert faste legemiddel har et doseringsintervall: daglig, hver 3. dag, ukentlig, hver 2. uke, månedlig, hver 3. måned, hver 6. måned, årlig. Standardvalget er daglig. Legemidler ved behov har ikke intervall.
+
+- Legemidler som ikke gis daglig, telles ikke i de daglige administrasjonstidspunktene. De vises i egen oversikt (`DOS-oversikt`, nivå `info`), gruppert per intervall.
+- STOPPFrail, interaksjoner, nyrefunksjon, antikolinerg belastning og fallrisiko vurderes uavhengig av intervall.
+- Døgndosefeltet gjelder bare daglige legemidler. For legemidler med lengre intervall sammenlignes dosen aldri med en grense per døgn, og nyrefunnet sier uttrykkelig at sammenligningen ikke er gjort.
+- Piloten kjenner ikke riktig intervall for legemidler flest. Bare reglene under er kontrollert mot en navngitt kilde.
+
+| Regel-ID | Legemidler (ATC) | Når | Begrunnelse | Kilde |
+|---|---|---|---|---|
+| DOS-denosumab-seponering-* | Denosumab, alle styrker (M05BX04) | Vises alltid når denosumab står i legemiddellisten. Nivå `advarsel`. | Preparatomtalen for Prolia, pkt. 4.4: etter seponering av denosumab forventes reduksjon i beinmineraltetthet, noe som medfører økt risiko for frakturer. Det anbefales å overvåke beinmineraltettheten, og alternativ behandling bør vurderes i henhold til kliniske retningslinjer. Norsk legemiddelhåndbok: denosumab bør enten brukes livet ut, eller en bør behandle med et bisfosfonat rett etter avsluttet denosumab-behandling. | [Preparatomtale Prolia (denosumab), pkt. 4.2 og 4.4, avsnittet "Seponering av behandling"](https://www.ema.europa.eu/no/documents/product-information/prolia-epar-product-information_no.pdf). [Norsk legemiddelhåndbok, kapittel Osteoporose (revidert 01.10.2020)](https://www.legemiddelhandboka.no/muskel-og-skjelettsykdommer/osteoporose) |
+| DOS-denosumab-intervall-* | Denosumab der navnet i FEST inneholder 60 mg (M05BX04) | Fast denosumab 60 mg ført med annet intervall enn hver 6. måned. Nivå `vurder`. | Preparatomtalen for Prolia, pkt. 4.2: anbefalt dose er 60 mg som én subkutan injeksjon én gang hver 6. måned. | [Preparatomtale Prolia (denosumab), pkt. 4.2 og 4.4, avsnittet "Seponering av behandling"](https://www.ema.europa.eu/no/documents/product-information/prolia-epar-product-information_no.pdf) |
+| DOS-teriparatid-seponering-* | Teriparatid (H05AA02) | Vises alltid når teriparatid står i legemiddellisten. Nivå `vurder`. | Norsk legemiddelhåndbok: beinmassen faller raskt etter avsluttet behandling med teriparatid, og teriparatidbehandling bør etterfølges av behandling med resorpsjonshemmer. | [Norsk legemiddelhåndbok, kapittel Osteoporose (revidert 01.10.2020)](https://www.legemiddelhandboka.no/muskel-og-skjelettsykdommer/osteoporose) |
+| DOS-metotreksat-daglig-* | Metotreksat som immunsuppressivt middel (tabletter, mikstur og injeksjon). Metotreksat i kreftbehandling (L01BA01) er ikke dekket (L04AX03) | Fast metotreksat ført daglig eller hver 3. dag gir nivå `advarsel`. Metotreksat ført som ved behov gir nivå `vurder`. | Preparatomtalen, pkt. 4.2: ved revmatiske lidelser, psoriasis og psoriasisartritt skal metotreksat kun brukes én gang i uken. Feildosering kan føre til alvorlige bivirkninger, inkludert dødsfall. Pkt. 4.9: det er rapportert overdoser, noen ganger fatale, på grunn av feilaktig daglig inntak i stedet for ukentlig inntak. | [Preparatomtale Methotrexate Orion 2,5 mg tabletter, pkt. 4.2 og 4.9](https://produktinformasjon.legemiddelsok.no/preparatomtaler/15-10793.pdf) |
+| DOS-alendronat70-daglig-* | Alendronat der navnet i FEST inneholder 70 mg (M05BA04) | Fast alendronat 70 mg ført daglig eller hver 3. dag. Nivå `advarsel`. | Preparatomtalen, pkt. 4.2: anbefalt dosering er én 70 mg tablett én gang i uken. | [Preparatomtale Alendronat Bluefish 70 mg, pkt. 4.2](https://produktinformasjon.legemiddelsok.no/preparatomtaler/08-5760.pdf) |
+| DOS-fentanylplaster-intervall-* | Fentanyl med legemiddelform depotplaster (N02AB03) | Fast fentanylplaster ført med annet intervall enn hver 3. dag. Nivå `vurder`. | Preparatomtalen, pkt. 4.2: plasteret bør skiftes hver 72. time. Pkt. 5.2: en farmakokinetisk modell tyder på at serumkonsentrasjonen av fentanyl kan øke dersom nytt plaster settes på etter 24 timer i stedet for etter 72 timer. | [Preparatomtale Fentanyl ratiopharm depotplaster, pkt. 4.2 og 5.2](https://produktinformasjon.legemiddelsok.no/preparatomtaler/06-3939.pdf) |
+| DOS-buprenorfinplaster-intervall-* | Buprenorfin depotplaster med 5 til 30 mikrogram per time. Sterkere plaster har annet intervall og er ikke dekket (N02AE01) | Fast buprenorfinplaster (5 til 30 mikrogram per time) ført med annet intervall enn ukentlig. Nivå `vurder`. | Preparatomtalen, pkt. 4.2: plasteret bør administreres hver 7. dag og skal sitte på kontinuerlig i 7 dager. | [Preparatomtale Bugnanto depotplaster (buprenorfin), pkt. 4.2. Samme intervall i preparatomtalen for Norspan](https://produktinformasjon.legemiddelsok.no/preparatomtaler/13-9923.pdf) |
+
+- `DOS-depotform-daglig-*` (`betinget`): depotinjeksjon, implantat eller depotplaster ført med daglig dosering. Dette er en rimelighetskontroll som bare bygger på legemiddelform og preparatnavn i FEST, ikke på preparatomtalen.
+- STOPPFrail-G3 viser til `DOS-denosumab-seponering` når denosumab er blant legemidlene som utløser kriteriet.
+- Preparatomtalen for Prolia som er brukt (hentet desember 2026) omtaler økt risiko for frakturer etter seponering, men nevner ikke multiple vertebrale frakturer uttrykkelig. Varselteksten går ikke lenger enn kildene.

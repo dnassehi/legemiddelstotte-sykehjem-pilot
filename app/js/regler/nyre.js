@@ -8,6 +8,7 @@
 // oppgir en øvre grense som er med i intervallet ("15 til 50"), brukes "tilMed".
 import { NIVA, funn, harAtc, kjente, tall, formaterTall } from '../kjerne/felles.js';
 import { nyrefunksjon } from '../kjerne/beregn.js';
+import { dognDose, erIkkeDaglig, intervallNavn } from '../kjerne/intervall.js';
 
 const SPC = 'https://produktinformasjon.legemiddelsok.no/preparatomtaler/';
 const EMA = (navn) => `https://www.ema.europa.eu/no/documents/product-information/${navn}-epar-product-information_no.pdf`;
@@ -178,10 +179,13 @@ export function vurderNyre(pasient, legemidler) {
         const utl = [`${lm.navn} (ATC ${lm.atc})`, beskrivMaal(regel.maal, nf)];
         let niva = trinn.niva;
         let tillegg = '';
-        const dose = tall(lm.dognMg);
+        const dose = dognDose(lm);
         if (trinn.maksDognMg !== undefined) {
           const gjelder = trinn.maksGjelder ? ` ${trinn.maksGjelder}` : '';
-          if (dose === null) {
+          if (erIkkeDaglig(lm)) {
+            utl.push(`Ført med intervall: ${intervallNavn(lm).toLowerCase()}. Dosen er ikke en døgndose`);
+            tillegg = ` Legemidlet er ikke ført med daglig dosering. Dosen er derfor ikke sammenlignet med grensen på ${formaterTall(trinn.maksDognMg, trinn.maksDognMg % 1 ? 1 : 0)} mg per døgn${gjelder}. Kontroller at intervallet er riktig lagt inn.`;
+          } else if (dose === null) {
             utl.push('Døgndose i mg: ikke oppgitt');
             tillegg = ` Døgndosen er ikke oppgitt og må kontrolleres mot grensen på ${formaterTall(trinn.maksDognMg, trinn.maksDognMg % 1 ? 1 : 0)} mg${gjelder}.`;
           } else if (dose > trinn.maksDognMg) {
@@ -218,7 +222,7 @@ export function vurderNyre(pasient, legemidler) {
       if (k !== null && k >= 133) kr.push(`Serumkreatinin ${formaterTall(k)} mikromol/l`);
       const ukjent = [al === null ? 'alder' : null, v === null ? 'vekt' : null, k === null ? 'serumkreatinin' : null].filter(Boolean);
       if (kr.length >= 2) {
-        const dose = tall(lm.dognMg);
+        const dose = dognDose(lm);
         const hoy = dose !== null && dose > 5;
         ut.push(funn({
           id: APIKSABAN_DOSEKRITERIER.id, modul: 'nyre',
@@ -244,7 +248,7 @@ export function vurderNyre(pasient, legemidler) {
     }
     if (regel.id === 'NYRE-edoksaban') {
       const v = tall(pasient.vekt);
-      const dose = tall(lm.dognMg);
+      const dose = dognDose(lm);
       if (v === null) {
         ut.push(funn({
           id: `${EDOKSABAN_VEKT.id}-mangler`, modul: 'nyre', niva: NIVA.MANGLER,
@@ -267,7 +271,7 @@ export function vurderNyre(pasient, legemidler) {
     if (regel.id === 'NYRE-dabigatran') {
       const al = tall(pasient.alder);
       if (al !== null && al >= 80) {
-        const dose = tall(lm.dognMg);
+        const dose = dognDose(lm);
         ut.push(funn({
           id: DABIGATRAN_ALDER.id, modul: 'nyre',
           niva: dose !== null && dose <= 220 ? NIVA.INFO : NIVA.VURDER,

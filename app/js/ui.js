@@ -6,6 +6,8 @@ import { analyser, MODULER, VERSJON } from './motor.js';
 import { finnInteraksjoner } from './regler/interaksjoner.js';
 import { TIDSPUNKTER } from './regler/tidspunkt.js';
 import { NIVA_REKKEFOLGE, formaterTall } from './kjerne/felles.js';
+import { INTERVALLER, erIkkeDaglig, intervallNavn } from './kjerne/intervall.js';
+import { KILDER_DOSERING } from './regler/dosering.js';
 import { DEMOKASUS } from './demokasus.js';
 import { DIAGNOSER, KLINISKE, TRIVALG, DEMENSVALG, INNGANGSKRITERIER, tomPasient } from './skjema.js';
 import { KILDE_STOPPFRAIL } from './regler/stoppfrail.js';
@@ -17,7 +19,7 @@ import { KILDE_CKD_EPI, KILDE_COCKCROFT_GAULT } from './kjerne/beregn.js';
 import { LENKE_KNUSELISTE } from './regler/dysfagi.js';
 
 const $ = (id) => document.getElementById(id);
-const NIVANAVN = { hoy: 'Kontraindikasjon eller bør unngås', vurder: 'Bør vurderes', betinget: 'Betinget, må avklares', mangler: 'Ikke vurdert', info: 'Opplysning' };
+const NIVANAVN = { advarsel: 'Sikkerhetsvarsel', hoy: 'Kontraindikasjon eller bør unngås', vurder: 'Bør vurderes', betinget: 'Betinget, må avklares', mangler: 'Ikke vurdert', info: 'Opplysning' };
 
 const tilstand = { data: null, sokeindeks: null, alternativer: null, legemidler: [], nesteId: 1, treff: [], aktiv: -1, harResultat: false };
 
@@ -102,7 +104,7 @@ function skrivPasient(p) {
 function nyttLegemiddel(grunnlag, ekstra = {}) {
   const id = `lm${tilstand.nesteId}`;
   tilstand.nesteId += 1;
-  return { ...grunnlag, id, fast: true, tider: {}, dognMg: null, ...ekstra };
+  return { ...grunnlag, id, fast: true, intervall: 'daglig', mengde: '', intervallDetalj: '', tider: {}, dognMg: null, ...ekstra };
 }
 
 function fritekstLegemiddel(navn, ekstra = {}) {
@@ -112,7 +114,7 @@ function fritekstLegemiddel(navn, ekstra = {}) {
   }, ekstra);
 }
 
-function tegnLegemidler() {
+function tegnLegemidler(fokusId = null, fokusFelt = null) {
   const tb = $('lm-rader');
   tb.replaceChildren();
   $('lm-tabell').hidden = tilstand.legemidler.length === 0;
@@ -131,13 +133,38 @@ function tegnLegemidler() {
       el('option', { tekst: 'Ved behov', attr: { value: 'behov' } }),
     ]);
     bruk.value = lm.fast ? 'fast' : 'behov';
-    bruk.addEventListener('change', () => { lm.fast = bruk.value === 'fast'; markerEndret(); });
-    const tider = el('div', { klasse: 'tider' });
-    for (const t of TIDSPUNKTER) {
-      const inp = el('input', { attr: { type: 'text', maxlength: '30', 'aria-label': `${lm.navn}, ${t.navn}`, 'data-tid': t.id } });
-      inp.value = lm.tider[t.id] || '';
-      inp.addEventListener('input', () => { lm.tider[t.id] = inp.value; markerEndret(); });
-      tider.append(el('div', {}, [el('label', { tekst: `${t.navn}` }), inp]));
+    bruk.addEventListener('change', () => { lm.fast = bruk.value === 'fast'; tegnLegemidler(lm.id, 'fast'); markerEndret(); });
+    // Doseringsintervall. Gjelder bare faste legemidler.
+    const intervall = el('select', { attr: { 'aria-label': `Doseringsintervall for ${lm.navn}`, 'data-felt': 'intervall' } },
+      INTERVALLER.map((i) => el('option', { tekst: i.navn, attr: { value: i.id } })));
+    intervall.value = lm.intervall || 'daglig';
+    intervall.hidden = !lm.fast;
+    intervall.addEventListener('change', () => {
+      lm.intervall = intervall.value;
+      if (erIkkeDaglig(lm)) lm.dognMg = null; // en dose per uke eller måned er aldri en døgndose
+      tegnLegemidler(lm.id, 'intervall'); markerEndret();
+    });
+    const ikkeDaglig = erIkkeDaglig(lm);
+    let tider;
+    if (ikkeDaglig) {
+      const tekstfelt = (felt, navn, plassholder) => {
+        const inp = el('input', { attr: { type: 'text', maxlength: '40', 'aria-label': `${lm.navn}, ${navn}`, 'data-felt': felt, placeholder: plassholder } });
+        inp.value = lm[felt] || '';
+        inp.addEventListener('input', () => { lm[felt] = inp.value; markerEndret(); });
+        return el('div', {}, [el('label', { tekst: navn }), inp]);
+      };
+      tider = el('div', { klasse: 'tider ikke-daglig' }, [
+        tekstfelt('mengde', 'Mengde per gang', 'f.eks. 1 tab'),
+        tekstfelt('intervallDetalj', 'Ukedag, dato eller sist gitt (valgfritt)', 'f.eks. onsdag'),
+      ]);
+    } else {
+      tider = el('div', { klasse: 'tider' });
+      for (const t of TIDSPUNKTER) {
+        const inp = el('input', { attr: { type: 'text', maxlength: '30', 'aria-label': `${lm.navn}, ${t.navn}`, 'data-tid': t.id } });
+        inp.value = lm.tider[t.id] || '';
+        inp.addEventListener('input', () => { lm.tider[t.id] = inp.value; markerEndret(); });
+        tider.append(el('div', {}, [el('label', { tekst: `${t.navn}` }), inp]));
+      }
     }
     const dogn = el('input', { attr: { type: 'number', min: '0', step: 'any', inputmode: 'decimal', 'aria-label': `Døgndose i mg for ${lm.navn}`, 'data-felt': 'dogn' } });
     dogn.value = lm.dognMg === null || lm.dognMg === undefined ? '' : String(lm.dognMg);
@@ -147,12 +174,21 @@ function tegnLegemidler() {
       lm.dognMg = Number.isFinite(n) && n >= 0 ? n : null;
       markerEndret();
     });
+    const dogncelle = ikkeDaglig
+      ? el('td', { klasse: 'dogn' }, [el('span', { klasse: 'forklaring', tekst: 'Gjelder ikke. Gis ikke daglig.', attr: { 'data-felt': 'dogn-ikke' } })])
+      : el('td', { klasse: 'dogn' }, [dogn]);
     const fjern = el('button', { klasse: 'knapp liten', tekst: 'Fjern', attr: { type: 'button', 'aria-label': `Fjern ${lm.navn}` } });
     fjern.addEventListener('click', () => {
       tilstand.legemidler = tilstand.legemidler.filter((x) => x !== lm);
       tegnLegemidler(); markerEndret();
     });
-    tb.append(el('tr', { attr: { 'data-lm': lm.navn } }, [navncelle, el('td', {}, [bruk]), el('td', {}, [tider]), el('td', { klasse: 'dogn' }, [dogn]), el('td', {}, [fjern])]));
+    tb.append(el('tr', { attr: { 'data-lm': lm.navn, 'data-lmid': lm.id } }, [navncelle, el('td', { klasse: 'bruk' }, [bruk, intervall]), el('td', {}, [tider]), dogncelle, el('td', {}, [fjern])]));
+  }
+  // Radene tegnes på nytt når bruk eller intervall endres. Sett fokus tilbake på feltet.
+  if (fokusId) {
+    const rad = [...tb.children].find((r) => r.getAttribute('data-lmid') === fokusId);
+    const felt = rad && rad.querySelector(`[data-felt="${fokusFelt}"]`);
+    if (felt) felt.focus();
   }
 }
 
@@ -213,7 +249,7 @@ function lastDemo(id) {
   if (!demo) return;
   skrivPasient(demo.pasient);
   tilstand.legemidler = demo.legemidler.map((d) => {
-    const ekstra = { fast: d.fast, tider: { ...d.tider }, dognMg: d.dognMg };
+    const ekstra = { fast: d.fast, intervall: d.intervall || 'daglig', mengde: d.mengde || '', intervallDetalj: d.intervallDetalj || '', tider: { ...d.tider }, dognMg: d.dognMg };
     const funnet = d.fritekst ? null : finnVedNavn(tilstand.data.kat, d.navn);
     return funnet ? nyttLegemiddel(funnet, ekstra) : fritekstLegemiddel(d.navn, ekstra);
   });
@@ -281,12 +317,14 @@ function tegnKasusdata(p, legemidler, res) {
   const lmRader = legemidler.map((l) => el('tr', {}, [
     el('td', { tekst: l.navn }),
     el('td', { tekst: l.ukjent || !l.atc ? 'ikke gjenkjent' : l.atc }),
-    el('td', { tekst: l.fast ? 'Fast' : 'Ved behov' }),
-    el('td', { tekst: TIDSPUNKTER.filter((t) => String(l.tider[t.id] || '').trim()).map((t) => `${t.navn}: ${String(l.tider[t.id]).trim()}`).join(', ') || 'ikke oppgitt' }),
-    el('td', { tekst: l.dognMg === null ? 'ikke oppgitt' : `${l.dognMg} mg` }),
+    el('td', { tekst: l.fast ? `Fast, ${intervallNavn(l).toLowerCase()}` : 'Ved behov' }),
+    el('td', { tekst: erIkkeDaglig(l)
+      ? [String(l.mengde || '').trim() ? `Mengde per gang: ${String(l.mengde).trim()}` : 'Mengde per gang: ikke oppgitt', String(l.intervallDetalj || '').trim()].filter(Boolean).join(', ')
+      : (TIDSPUNKTER.filter((t) => String(l.tider[t.id] || '').trim()).map((t) => `${t.navn}: ${String(l.tider[t.id]).trim()}`).join(', ') || 'ikke oppgitt') }),
+    el('td', { tekst: erIkkeDaglig(l) ? 'gjelder ikke' : (l.dognMg === null ? 'ikke oppgitt' : `${l.dognMg} mg`) }),
   ]));
   const lmTabell = el('table', { klasse: 'kasusdata' }, [
-    el('thead', {}, [el('tr', {}, ['Legemiddel', 'ATC', 'Bruk', 'Tidspunkter', 'Døgndose'].map((t) => el('th', { tekst: t, attr: { scope: 'col' } })))]),
+    el('thead', {}, [el('tr', {}, ['Legemiddel', 'ATC', 'Bruk og intervall', 'Tidspunkter eller mengde', 'Døgndose'].map((t) => el('th', { tekst: t, attr: { scope: 'col' } })))]),
     el('tbody', {}, lmRader),
   ]);
   return el('details', { klasse: 'modul', attr: { id: 'res-kasus' } }, [
@@ -299,12 +337,24 @@ function tegnTidstabell(res) {
     el('th', { tekst: `${o.navn} (${o.ca})`, attr: { scope: 'row' } }),
     el('td', {}, [o.legemidler.length
       ? el('ul', {}, o.legemidler.map((l) => el('li', { tekst: `${l.navn}: ${l.mengde}${l.forholdsregler.length ? ` [FEST: ${l.forholdsregler.join('; ')}]` : ''}` })))
-      : el('span', { klasse: 'forklaring', tekst: 'Ingen faste legemidler' })]),
+      : el('span', { klasse: 'forklaring', tekst: 'Ingen faste daglige legemidler' })]),
   ]));
   if (res.tidspunkt.vedBehov.length) {
     rader.push(el('tr', {}, [el('th', { tekst: 'Ved behov', attr: { scope: 'row' } }), el('td', { tekst: res.tidspunkt.vedBehov.join(', ') })]));
   }
   return el('div', { klasse: 'tabellramme' }, [el('table', { klasse: 'tidstabell' }, [el('tbody', {}, rader)])]);
+}
+
+function tegnIkkeDaglige(res) {
+  const grupper = res.dosering.ikkeDaglige;
+  if (!grupper.length) return el('p', { klasse: 'forklaring', attr: { id: 'ikke-daglige-tom' }, tekst: 'Ingen faste legemidler er ført med lengre intervall enn daglig.' });
+  const rader = grupper.map((g) => el('tr', { attr: { 'data-intervall': g.id } }, [
+    el('th', { tekst: g.navn, attr: { scope: 'row' } }),
+    el('td', {}, [el('ul', {}, g.legemidler.map((l) => el('li', { tekst:
+      `${l.navn}: ${l.mengde || 'mengde ikke oppgitt'}${l.detalj ? ` (${l.detalj})` : ''}${l.forholdsregler.length ? ` [FEST: ${l.forholdsregler.join('; ')}]` : ''}` })))]),
+  ]));
+  return el('div', { klasse: 'tabellramme', attr: { id: 'ikke-daglige' } }, [el('table', { klasse: 'tidstabell' }, [
+    el('caption', { tekst: 'Legemidler som ikke gis daglig' }), el('tbody', {}, rader)])]);
 }
 
 function tegnResultat(p, legemidler, res) {
@@ -329,6 +379,7 @@ function tegnResultat(p, legemidler, res) {
     const funnliste = res.perModul[m.id];
     const seksjon = el('section', { klasse: 'modul', attr: { id: `modul-${m.id}`, 'data-modul': m.id } }, [el('h3', { tekst: m.navn })]);
     if (m.id === 'tidspunkt') seksjon.append(tegnTidstabell(res));
+    if (m.id === 'dosering') seksjon.append(tegnIkkeDaglige(res));
     if (m.id === 'nyre') {
       const nf = res.nyre.nyrefunksjon;
       seksjon.append(el('p', { klasse: 'forklaring', tekst:
@@ -407,7 +458,7 @@ function tegnKilder() {
     { navn: `FEST, uttrekk datert ${meta.hentetDato.slice(0, 10)}. Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Direktoratet for medisinske produkter`, url: 'https://www.dmp.no/om-oss/distribusjon-av-legemiddeldata/fest' },
     KILDE_INTERAKSJON,
     ...NYREREGLER.map((r) => r.kilde),
-    KILDE_CKD_EPI, KILDE_COCKCROFT_GAULT, KILDE_ACB, KILDE_STOPPFALL, LENKE_KNUSELISTE,
+    KILDE_CKD_EPI, KILDE_COCKCROFT_GAULT, KILDE_ACB, KILDE_STOPPFALL, LENKE_KNUSELISTE, ...KILDER_DOSERING,
   ];
   for (const k of kilder) liste.append(el('li', {}, [lenke(k)]));
   $('versjonstekst').textContent = `Pilotversjon ${VERSJON}. ${meta.antallLegemidler} legemiddeloppføringer og ${meta.antallInteraksjoner} interaksjoner fra FEST.`;

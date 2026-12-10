@@ -35,7 +35,7 @@ test('alle funn har regel-ID, modul, nivå, tittel og kilde', () => {
   for (const demo of DEMOKASUS) {
     const liste = demo.legemidler.map((d, i) => {
       const f = d.fritekst ? null : finnVedNavn(kat, d.navn);
-      return { ...(f || lm('', { ukjent: true, navn: d.navn })), id: `d${i}`, fast: d.fast, tider: d.tider, dognMg: d.dognMg };
+      return { ...(f || lm('', { ukjent: true, navn: d.navn })), id: `d${i}`, fast: d.fast, intervall: d.intervall || 'daglig', mengde: d.mengde || '', intervallDetalj: d.intervallDetalj || '', tider: d.tider, dognMg: d.dognMg };
     });
     const r = analyser(demo.pasient, liste, data);
     assert.ok(r.funn.length > 0);
@@ -55,7 +55,7 @@ test('demokasus: alle legemidler unntatt uttrykkelig fritekst finnes i FEST', ()
 });
 test('demokasus B: forventede nøkkelfunn', () => {
   const demo = DEMOKASUS.find((d) => d.id === 'demo-b');
-  const liste = demo.legemidler.map((d, i) => ({ ...finnVedNavn(kat, d.navn), id: `d${i}`, fast: d.fast, tider: d.tider, dognMg: d.dognMg }));
+  const liste = demo.legemidler.map((d, i) => ({ ...finnVedNavn(kat, d.navn), id: `d${i}`, fast: d.fast, intervall: d.intervall || 'daglig', mengde: d.mengde || '', intervallDetalj: d.intervallDetalj || '', tider: d.tider, dognMg: d.dognMg }));
   const r = analyser(demo.pasient, liste, data);
   const id = r.funn.map((f) => f.id);
   // mann 84 år, 58 kg, kreatinin 160: CrCl = 1,23 x 56 x 58 / 160 = 25; eGFR ca. 34
@@ -71,7 +71,7 @@ test('demokasus C: STOPPFrail ikke vurdert, fritekst og sonde varsles', () => {
   const demo = DEMOKASUS.find((d) => d.id === 'demo-c');
   const liste = demo.legemidler.map((d, i) => {
     const f = d.fritekst ? null : finnVedNavn(kat, d.navn);
-    return { ...(f || lm('', { ukjent: true, navn: d.navn })), id: `d${i}`, fast: d.fast, tider: d.tider, dognMg: d.dognMg };
+    return { ...(f || lm('', { ukjent: true, navn: d.navn })), id: `d${i}`, fast: d.fast, intervall: d.intervall || 'daglig', mengde: d.mengde || '', intervallDetalj: d.intervallDetalj || '', tider: d.tider, dognMg: d.dognMg };
   });
   const r = analyser(demo.pasient, liste, data);
   assert.equal(r.stoppfrail.vurdert, false);

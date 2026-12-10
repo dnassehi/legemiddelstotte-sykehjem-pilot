@@ -7,10 +7,12 @@ import { vurderFallrisiko } from './regler/fallrisiko.js';
 import { vurderInteraksjoner } from './regler/interaksjoner.js';
 import { vurderTidspunkter } from './regler/tidspunkt.js';
 import { vurderDysfagi } from './regler/dysfagi.js';
+import { vurderDosering } from './regler/dosering.js';
 
-export const VERSJON = '0.1.0-pilot';
+export const VERSJON = '0.2.0-pilot';
 
 export const MODULER = [
+  { id: 'dosering', navn: 'Doseringsintervall og sikkerhetsvarsler', del: 1 },
   { id: 'stoppfrail', navn: 'STOPPFrail versjon 2', del: 1 },
   { id: 'interaksjoner', navn: 'Interaksjoner (FEST)', del: 1 },
   { id: 'nyre', navn: 'Nyrefunksjon og dosering', del: 1 },
@@ -24,6 +26,7 @@ export const MODULER = [
 export const IKKE_SJEKKET_FAST = [
   'Indikasjon for hvert enkelt legemiddel, og om behandlingen fortsatt er ønsket av pasienten.',
   'Underbehandling og manglende legemidler (for eksempel START-kriteriene).',
+  'Om doseringsintervallet er riktig, utover de få kontrollene i regelkatalogen. Doser som gis per uke, måned eller sjeldnere, sammenlignes ikke med noen grense, og piloten holder ikke rede på når neste dose skal gis.',
   'Dosering utover de få nyrefunksjonsreglene som er listet i regelkatalogen. Vanlig dosering, maksimaldoser og doser tilpasset alder eller leverfunksjon er ikke sjekket.',
   'Leverfunksjon, elektrolytter, QT-tid, blodtrykk, puls, blodsukker og andre målinger, utover feltene i skjemaet.',
   'Allergier, tidligere bivirkninger og legemidler pasienten ikke har tålt.',
@@ -47,13 +50,18 @@ export function analyser(pasient, legemidler, data) {
   const interaksjoner = vurderInteraksjoner(legemidler, data.indeks, data.tekster || {});
   const tidspunkt = vurderTidspunkter(pasient, legemidler);
   const dysfagi = vurderDysfagi(pasient, legemidler, data.alternativer);
+  const dosering = vurderDosering(pasient, legemidler, { stoppfrailFunn: stoppfrail.funn });
 
   const alle = [
+    ...dosering.funn,
     ...stoppfrail.funn, ...interaksjoner.funn, ...nyre.funn,
     ...antikolinerg.funn, ...fallrisiko.funn, ...tidspunkt.funn, ...dysfagi.funn,
   ];
 
   const varsler = [];
+  for (const f of dosering.funn.filter((x) => x.niva === NIVA.ADVARSEL)) {
+    varsler.push(`Sikkerhetsvarsel: ${f.tittel}. Se funnet under Doseringsintervall og sikkerhetsvarsler.`);
+  }
   const ukj = ukjente(legemidler);
   if (legemidler.length === 0) {
     varsler.push('Ingen legemidler er lagt inn. Ingen regler er kjørt på legemidler.');
@@ -93,6 +101,7 @@ export function analyser(pasient, legemidler, data) {
     antikolinerg: { sum: antikolinerg.sum, bidrag: antikolinerg.bidrag, utenfor: antikolinerg.utenfor },
     fallrisiko: { grupper: fallrisiko.grupper },
     interaksjoner: { antallPar: interaksjoner.antallPar },
+    dosering: { ikkeDaglige: dosering.ikkeDaglige },
     tidspunkt: { oversikt: tidspunkt.oversikt, vedBehov: tidspunkt.vedBehov, antallRunder: tidspunkt.antallRunder },
     dysfagi: { aktuell: dysfagi.aktuell, ikkeOrale: dysfagi.ikkeOrale },
     ikkeSjekket: IKKE_SJEKKET_FAST,

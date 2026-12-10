@@ -13,7 +13,7 @@ Regelbasert gjennomgang av legemiddellisten til konstruerte sykehjemskasus. Pilo
 Sykehjemspasienter med kort forventet levetid bruker ofte mange legemidler. Piloten undersøker om en ren regelmotor, uten språkmodell, kan gi legen en ryddig og kildebelagt oversikt før en legemiddelgjennomgang:
 
 1. **Legemiddelgjennomgang:** STOPPFrail versjon 2, interaksjoner fra FEST, nyrefunksjon mot preparatomtale, antikolinerg belastning og legemidler som kan øke fallrisiko.
-2. **Administrasjonstidspunkter:** oversikt over når legemidlene gis, og forsiktige merknader om samling. Ingen forslag om doseendring.
+2. **Administrasjonstidspunkter og doseringsintervall:** oversikt over når legemidlene gis, og forsiktige merknader om samling. Legemidler som gis ukentlig, månedlig eller sjeldnere, har eget intervall og egen oversikt. Noen få sikkerhetsvarsler er knyttet til intervall og seponering. Ingen forslag om doseendring.
 3. **Administrering ved svelgevansker:** det FEST oppgir om knusing, åpning og deling, med henvisning til Knuse-/delelisten ved Oslo universitetssykehus for resten.
 
 Hvert funn viser regel-ID, hvilke opplysninger som utløste regelen, begrunnelse og kilde med lenke. Rapporten sier alltid hva som ikke er sjekket.
@@ -22,7 +22,7 @@ Hvert funn viser regel-ID, hvilke opplysninger som utløste regelen, begrunnelse
 
 | | |
 |---|---|
-| Status | Teknisk pilot, versjon 0.1.0-pilot |
+| Status | Teknisk pilot, versjon 0.2.0-pilot |
 | Klinisk bruk | Nei. Skal ikke brukes i behandling av pasienter |
 | Regulatorisk | Ikke CE-merket. Ingen samsvarsvurdering er gjort |
 | Personopplysninger | Skal ikke legges inn. Piloten har ingen felt for navn eller fødselsnummer |
@@ -48,6 +48,7 @@ Nettleser
   js/ui.js ............... skjema, søk, visning, utskrift
   js/motor.js ............ kjører alle regelmoduler og samler funn
   js/regler/*.js ......... én modul per regelsett (rene funksjoner)
+  js/kjerne/intervall.js . doseringsintervall og vern mot at ukedose leses som døgndose
   js/kjerne/*.js ......... nyreberegning og felles hjelpere
   js/katalog.js .......... søk og utpakking av FEST-data
   js/data.js ............. eneste sted med nettkall (egne JSON-filer)
@@ -104,10 +105,24 @@ Fullstendig katalog med regel-ID, regeltekst, ATC-kobling og kilde: **[docs/REGE
 | Nyrefunksjon | 11 virkestoff, 26 doseintervaller og 3 tilleggsregler | Preparatomtaler |
 | Antikolinerg belastning | 184 ATC-koder: 151 legemidler fra artikkelen med skår 1 til 3, 22 med skår 0, og 11 egne ATC-tillegg for samme virkestoff | Kiesel 2018 |
 | Fallrisiko | 14 legemiddelklasser | STOPPFall |
-| Administrasjonstidspunkter | 5 regeltyper | FEST |
+| Doseringsintervall og sikkerhetsvarsler | 7 kildebelagte regler, oversikt og 1 rimelighetskontroll | Preparatomtaler, Norsk legemiddelhåndbok |
+| Administrasjonstidspunkter | 6 regeltyper | FEST |
 | Svelgevansker | 2 regeltyper | FEST |
 
 Koblingen fra kriterier og klasser til ATC-koder er pilotens egen og er ikke hentet fra kildene. `node tools/atc_oversikt.mjs` lister nøyaktig hvilke virkestoff i FEST hver regel treffer.
+
+### Doseringsintervall (versjon 0.2.0)
+
+Hvert faste legemiddel har et doseringsintervall: daglig (standard), hver 3. dag, ukentlig, hver 2. uke, månedlig, hver 3. måned, hver 6. måned eller årlig. For legemidler som ikke gis daglig, erstattes klokkeslettfeltene av "mengde per gang" og et valgfritt fritekstfelt for ukedag, dato eller sist gitt.
+
+- Ikke-daglige legemidler telles ikke i daglige administrasjonstidspunkter. De vises i egen oversikt, gruppert per intervall.
+- STOPPFrail, interaksjoner, nyrefunksjon, antikolinerg belastning og fallrisiko slår ut som før.
+- Døgndosefeltet finnes bare for daglige legemidler. En dose per uke eller måned sammenlignes aldri med en grense per døgn.
+- Nytt nivå `advarsel` (sikkerhetsvarsel) sorteres først og løftes til varselboksen øverst i resultatet. Det brukes for denosumab (økt bruddrisiko ved seponering uten oppfølgende behandling), metotreksat ført hyppigere enn ukentlig, og alendronat 70 mg ført hyppigere enn ukentlig.
+- Fentanylplaster og buprenorfinplaster (5 til 30 mikrogram per time) med annet intervall enn preparatomtalen, denosumab 60 mg med annet intervall enn hver 6. måned, og teriparatid uten plan for oppfølgende behandling, gir funn på nivå `vurder`.
+- Depotinjeksjon, implantat eller depotplaster ført daglig gir en rimelighetskontroll på nivå `betinget`.
+
+Begrensninger: Piloten kjenner ikke riktig intervall for legemidler flest, og standardvalget er daglig. Et legemiddel som ved en feil blir stående som daglig, fanges bare av reglene over. Piloten holder ikke rede på datoer eller når neste dose skal gis. Preparatomtalen for Prolia som er brukt, omtaler økt risiko for frakturer etter seponering uten å nevne multiple vertebrale frakturer uttrykkelig, og varselteksten går ikke lenger enn kildene.
 
 ## 6. Testing
 
@@ -116,7 +131,8 @@ Koblingen fra kriterier og klasser til ATC-koder er pilotens egen og er ikke hen
 | Enhetstester, regler | `tests/enhet/*.test.js` | Positivt og negativt tilfelle for hver STOPPFrail-regel, hver nyreregel og hver fallklasse. Grenseverdier, manglende data, fritekst, antikolinerg sum, interaksjonssøk, tidspunkter, svelgevansker, motor og demokasus |
 | Enhetstester, tekst og sikkerhet | `tests/enhet/tekstregler.test.js` | CSP, noindex, banner, ingen lagring, ingen eksterne adresser, ingen `innerHTML` |
 | Enhetstester, import | `tests/fest/test_fest_import.py` | FEST-import mot en liten konstruert XML-fil, bygging av antikolinerg skala, samsvar mellom genererte filer |
-| Ende-til-ende | `tests/e2e/test_e2e.py` | 16 tester i headless Chromium: bekreftelse før bruk, banner, demokasus, søk, fritekst, kombinasjonspreparat, utdatert resultat, utskrift, ingen lagring og ingen eksterne kall, mobilbredde |
+| Enhetstester, doseringsintervall | `tests/enhet/dosering.test.js` | Intervallmodellen, at aktuelle preparater kan velges fra FEST-listen, at ikke-daglige legemidler holdes utenfor døgnoversikten, at øvrige moduler fortsatt slår ut, at ukedoser aldri sammenlignes med døgngrenser, og alle sikkerhetsvarsler |
+| Ende-til-ende | `tests/e2e/test_e2e.py` | 20 tester i headless Chromium: bekreftelse før bruk, banner, demokasus, søk, fritekst, kombinasjonspreparat, utdatert resultat, utskrift, ingen lagring og ingen eksterne kall, mobilbredde, valg av doseringsintervall og sikkerhetsvarsler |
 
 ```bash
 node --test "tests/enhet/*.test.js"                 # krever Node 20 eller nyere
@@ -152,11 +168,12 @@ Publisering er en ren filkopi av mappen `app/` til en statisk webserver.
 
 ## 8. Demokasus
 
-Tre konstruerte kasus følger med (`app/js/demokasus.js`). Ingen bygger på virkelige personer.
+Fire konstruerte kasus følger med (`app/js/demokasus.js`). Ingen bygger på virkelige personer.
 
 - **A:** kvinne 89 år, moderat til alvorlig demens, tolv faste legemidler. Viser STOPPFrail, antikolinerg belastning og tidspunkter.
 - **B:** mann 84 år, atrieflimmer, diabetes, permanent kateter og svelgevansker, nedsatt nyrefunksjon. Viser nyreregler og administrering ved svelgevansker.
 - **C:** kvinne 78 år utenfor STOPPFrail-målgruppen, ufullstendige opplysninger, sonde og et naturmiddel i fritekst. Viser hvordan manglende data og ukjente legemidler varsles.
+- **D:** kvinne 86 år med legemidler som ikke gis daglig: denosumab hver 6. måned, metotreksat, buprenorfinplaster, semaglutid og kolekalsiferol ukentlig, vitamin B12 hver 3. måned. Viser egen oversikt og sikkerhetsvarselet for denosumab.
 
 ## 9. Kjente mangler
 

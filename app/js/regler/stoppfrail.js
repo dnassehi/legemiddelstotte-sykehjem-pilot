@@ -211,8 +211,10 @@ export const REGLER = [
     atcForklaring: 'Bisfosfonater og kombinasjoner, strontiumranelat, denosumab og teriparatid. Romosozumab er pilotens utvidelse (beinoppbyggende middel som ikke er navngitt i kriteriet)',
     kriterium: 'Antiresorptive og beinoppbyggende legemidler mot osteoporose (bisfosfonater, strontium, teriparatid, denosumab) er oppført som mulig uhensiktsmessige.',
     begrunnelse: 'Kriteriet står uten egen begrunnelse i tabellen.',
-    vilkar: (p) => {
-      const forbehold = 'Kriteriet gjelder når indikasjonen er osteoporose. Flere av legemidlene brukes også ved skjelettmetastaser og hyperkalsemi.';
+    vilkar: (p, treff) => {
+      const denosumab = treff.some((l) => harAtc(l.atc, ['M05BX04']));
+      const forbehold = 'Kriteriet gjelder når indikasjonen er osteoporose. Flere av legemidlene brukes også ved skjelettmetastaser og hyperkalsemi.'
+        + (denosumab ? ' VIKTIG: Denosumab skal ikke seponeres uten plan for oppfølgende behandling, fordi bruddrisikoen øker etter seponering. Se sikkerhetsvarselet DOS-denosumab-seponering.' : '');
       if (p.diagnoser.osteoporose) return oppfylt(['Osteoporose: krysset av'], forbehold);
       return betinget(['Osteoporose: ikke krysset av'], forbehold);
     },

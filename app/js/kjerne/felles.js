@@ -1,6 +1,7 @@
 // Felles hjelpefunksjoner for regelmodulene. Ingen DOM-avhengigheter.
 
 export const NIVA = Object.freeze({
+  ADVARSEL: 'advarsel', // sikkerhetsvarsel: feil intervall eller seponering uten plan kan gi alvorlig skade
   HOY: 'hoy',           // kontraindikasjon i preparatomtale, eller interaksjon "bør unngås"
   VURDER: 'vurder',     // kriterium oppfylt, bør vurderes av lege
   BETINGET: 'betinget', // legemidlet er i målgruppen, men vilkår må avklares av lege
@@ -8,7 +9,7 @@ export const NIVA = Object.freeze({
   MANGLER: 'mangler',   // kunne ikke vurderes fordi opplysninger mangler
 });
 
-export const NIVA_REKKEFOLGE = ['hoy', 'vurder', 'betinget', 'mangler', 'info'];
+export const NIVA_REKKEFOLGE = ['advarsel', 'hoy', 'vurder', 'betinget', 'mangler', 'info'];
 
 /** Sann hvis atc starter med ett av prefiksene. Tom eller manglende atc gir usann. */
 export function harAtc(atc, prefikser) {

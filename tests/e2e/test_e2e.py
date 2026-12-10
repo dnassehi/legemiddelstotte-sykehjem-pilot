@@ -269,6 +269,110 @@ class E2E(unittest.TestCase):
         self.assertIn("ikke vurdert", kombi)
         self.assertIn("ikke dekket av nyrereglene", self.side.inner_text("#res-varsler"))
 
+    def rad(self, navn):
+        return self.side.locator(f"tr[data-lm='{navn}']")
+
+    def test_17_intervall_kan_velges_og_skjuler_dognfelt(self):
+        self.aapne()
+        self.legg_til("alendronat sandoz", "Alendronat Sandoz tab 70 mg")
+        rad = self.rad("Alendronat Sandoz tab 70 mg")
+        valg = rad.locator("select[data-felt='intervall']")
+        self.assertEqual(valg.locator("option").all_inner_texts(),
+                         ["Daglig", "Hver 3. dag", "Ukentlig", "Hver 2. uke", "Månedlig", "Hver 3. måned", "Hver 6. måned", "Årlig"])
+        self.assertEqual(rad.locator("input[data-tid]").count(), 5)
+        valg.select_option("uke")
+        rad = self.rad("Alendronat Sandoz tab 70 mg")
+        self.assertEqual(rad.locator("input[data-tid]").count(), 0)
+        self.assertEqual(rad.locator("input[data-felt='dogn']").count(), 0)
+        self.assertIn("Gjelder ikke", rad.inner_text())
+        rad.locator("input[data-felt='mengde']").fill("1 tab")
+        rad.locator("input[data-felt='intervallDetalj']").fill("mandag")
+        self.legg_til("selo-zok", "Selo-Zok depottab 50 mg")
+        self.rad("Selo-Zok depottab 50 mg").locator("input[data-tid='morgen']").fill("1 tab")
+        self.kjor()
+        r = self.regler()
+        self.assertIn("DOS-oversikt", r)
+        self.assertFalse(any(x.startswith("TID-mangler") for x in r))
+        self.assertFalse(any(x.startswith("DOS-alendronat70") for x in r))
+        self.assertTrue(any(x.startswith("TID-adskilt-ikkedaglig") for x in r))
+        egen = self.side.inner_text("#ikke-daglige")
+        self.assertIn("Ukentlig", egen)
+        self.assertIn("Alendronat Sandoz tab 70 mg: 1 tab (mandag)", egen)
+        dogn = self.side.inner_text("#modul-tidspunkt table.tidstabell")
+        self.assertNotIn("Alendronat", dogn)
+        self.assertIn("Selo-Zok", dogn)
+        self.assertIn("1 tidspunkter per døgn", self.side.inner_text("article.funn[data-regel='TID-oversikt']"))
+        # Ved behov har ikke intervall.
+        self.rad("Alendronat Sandoz tab 70 mg").locator("select[data-felt='fast']").select_option("behov")
+        self.assertFalse(self.rad("Alendronat Sandoz tab 70 mg").locator("select[data-felt='intervall']").is_visible())
+        self.assertEqual(self.feil, [])
+
+    def test_18_metotreksat_daglig_gir_sikkerhetsvarsel(self):
+        self.aapne()
+        self.legg_til("methotrexate orion", "Methotrexate Orion tab 2,5 mg")
+        self.rad("Methotrexate Orion tab 2,5 mg").locator("input[data-tid='morgen']").fill("1 tab")
+        self.kjor()
+        varsel = self.side.locator("article.funn[data-niva='advarsel']")
+        self.assertEqual(varsel.count(), 1)
+        tekst = varsel.inner_text()
+        for del_ in ["Sikkerhetsvarsel", "Metotreksat er ikke ført som ukentlig dosering", "kun gis én gang i uken", "dødsfall", "Preparatomtale Methotrexate Orion"]:
+            self.assertIn(del_, tekst)
+        self.assertIn("Sikkerhetsvarsel: Metotreksat", self.side.inner_text("#res-varsler"))
+        self.assertIn("Sikkerhetsvarsel: 1", self.side.inner_text("#res-sammendrag"))
+        # Første funn på siden er sikkerhetsvarselet.
+        self.assertEqual(self.side.locator("article.funn").first.get_attribute("data-niva"), "advarsel")
+        # Rett intervallet: resultatet merkes utdatert, og ny kjøring gir ikke varsel.
+        self.rad("Methotrexate Orion tab 2,5 mg").locator("select[data-felt='intervall']").select_option("uke")
+        self.assertTrue(self.side.locator("#utdatert").is_visible())
+        self.kjor()
+        self.side.wait_for_function("document.querySelector('#utdatert').hidden")
+        self.assertEqual(self.side.locator("article.funn[data-niva='advarsel']").count(), 0)
+        self.assertIn("Sikkerhetsvarsel: 0", self.side.inner_text("#res-sammendrag"))
+        self.assertEqual(self.feil, [])
+
+    def test_19_demokasus_d_denosumab_og_egen_oversikt(self):
+        self.aapne()
+        self.side.select_option("#demovalg", "demo-d")
+        self.assertEqual(self.side.locator("#lm-rader tr").count(), 8)
+        self.assertEqual(self.rad("Prolia inj, oppl 60 mg").locator("select[data-felt='intervall']").input_value(), "mnd6")
+        self.kjor()
+        r = self.regler()
+        for forventet in ["DOS-oversikt", "STOPPFrail-G3", "STOPPFrail-G2", "STOPPFrail-I1", "FALL-oversikt", "TID-oversikt"]:
+            self.assertIn(forventet, r)
+        self.assertNotIn("STOPPFrail-J2", r)
+        varsel = self.side.locator("article.funn[data-niva='advarsel']")
+        self.assertEqual(varsel.count(), 1)
+        tekst = varsel.inner_text()
+        for del_ in ["Denosumab", "skal ikke seponeres", "rebound", "STOPPFrail-G3", "Preparatomtale Prolia", "Norsk legemiddelhåndbok"]:
+            self.assertIn(del_, tekst)
+        self.assertIn("DOS-denosumab-seponering", self.side.locator("article.funn[data-regel='STOPPFrail-G3']").inner_text())
+        egen = self.side.inner_text("#ikke-daglige")
+        for del_ in ["Ukentlig", "Hver 3. måned", "Hver 6. måned", "Prolia", "Methotrexate Orion", "Norspan", "Ozempic", "Benferol", "Vitamin B12"]:
+            self.assertIn(del_, egen)
+        dogn = self.side.inner_text("#modul-tidspunkt table.tidstabell")
+        for del_ in ["Prolia", "Methotrexate", "Norspan", "Ozempic"]:
+            self.assertNotIn(del_, dogn)
+        self.assertIn("Fast, hver 6. måned", self.side.locator("#res-kasus").text_content())
+        self.assertEqual(self.feil, [])
+
+    def test_20_aktuelle_preparater_kan_velges_fra_listen(self):
+        self.aapne()
+        for sok, navn in [("prolia", "Prolia inj, oppl 60 mg"), ("aclasta", "Aclasta inf, oppl 5 mg/100 ml"),
+                          ("ozempic", "Ozempic inj, oppl 0,5 mg"), ("norspan", "Norspan depotplaster 10 mikrog/time"),
+                          ("durogesic", "Durogesic depotplaster 25 mikrog/time"), ("vitamin b12 depot", "Vitamin B12 depot Orifarm inj, oppl 1 mg/ml"),
+                          ("benferol", "Benferol kaps 5600 IU"), ("xeplion", "Xeplion"), ("methotrexate", "Methotrexate Orion tab 2,5 mg")]:
+            self.side.fill("#lm-sok", sok)
+            self.side.locator("#lm-treff li", has_text=navn).first.dispatch_event("mousedown")
+        self.assertEqual(self.side.locator("#lm-rader tr").count(), 9)
+        self.assertEqual(self.side.locator("#lm-rader .lm-ukjent").count(), 0)
+        # Depotinjeksjon ført daglig gir rimelighetskontroll, fentanylplaster ført daglig gir merknad.
+        self.kjor()
+        r = self.regler()
+        self.assertTrue(any(x.startswith("DOS-depotform-daglig") for x in r))
+        self.assertTrue(any(x.startswith("DOS-fentanylplaster-intervall") for x in r))
+        self.assertTrue(any(x.startswith("DOS-denosumab-seponering") for x in r))
+        self.assertEqual(self.feil, [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

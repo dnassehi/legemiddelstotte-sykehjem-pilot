@@ -1,6 +1,6 @@
 {
   "name": "legemiddelstotte-sykehjem-pilot",
-  "version": "0.1.0-pilot",
+  "version": "0.2.0-pilot",
   "private": true,
   "type": "module",
   "description": "Pilot: regelbasert legemiddelstøtte for sykehjem. Ikke til klinisk bruk.",
